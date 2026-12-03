@@ -483,11 +483,11 @@ const pstSeg=()=>seg([["","Gekoppeld"],["1","Gepland (nog niet gekoppeld)"]],pd.
 async function pTogglePlan(id){const p=pairs.find(x=>x.id===id);if(!p)return;p.plan=!p.plan;await put("pairs",p);if(pvp)rPairDetail();else rPairs()}
 /* ---------- Seizoensoverzicht kenmerken ---------- */
 let sjY=null,sjOpen=false;
-const cmbV=(r,h,g)=>{const a=vx(r,g),c=vx(h,g);return .75*Math.max(a,c)+.25*Math.min(a,c)};
-function sjStat(Y){const ps=pairs.filter(p=>pairYear(p)===Y&&bird(p.rooster)&&bird(p.hen)),gs=goal.filter(g=>!bonus[key(g)]);
+const cmbV=(r,h,g)=>{const a=val(r,g),c=val(h,g);return .75*Math.max(a,c)+.25*Math.min(a,c)};
+function sjStat(Y){const ps=pairs.filter(p=>!p.plan&&pairYear(p)===Y&&bird(p.rooster)&&bird(p.hen)),gs=goal.filter(g=>!bonus[key(g)]);
   const all=gs.map(g=>{let best=0,n=0;ps.forEach(p=>{const v=cmbV(bird(p.rooster),bird(p.hen),g);if(v>best)best=v;if(v>=.75)n++});return{g,best,n}});
   return{ps,all,good:all.filter(x=>x.best>=.75),mid:all.filter(x=>x.best>0&&x.best<.75),none:all.filter(x=>x.best===0)}}
-function sjAdvice(Y,st){const need=st.all.filter(x=>x.best<.75);if(!need.length)return[];const have=new Set(st.ps.map(p=>p.rooster+"|"+p.hen));
+function sjAdvice(Y,st){const need=st.all.filter(x=>x.best<.75);if(!need.length)return[];const have=new Set(pairs.filter(p=>pairYear(p)===Y).map(p=>p.rooster+"|"+p.hen));
   const ok=b=>!b.gone&&!(nbx(b)&&useN(b.id)>0),rs=birds.filter(b=>b.sex==="haan"&&ok(b)),hs=birds.filter(b=>b.sex==="hen"&&ok(b)),out=[];
   rs.forEach(r=>hs.forEach(h=>{if(have.has(r.id+"|"+h.id))return;let gain=0;const imp=[];need.forEach(x=>{const v=cmbV(r,h,x.g),d=v-x.best;if(d>0){gain+=wgt(x.g)*d;if(v>=.75||x.best===0)imp.push(x.g)}});if(gain>0)out.push({r,h,gain:Math.round(gain*1000)/1000,imp})}));
   out.sort((a,b)=>b.gain-a.gain);const res=[];for(const o of out.slice(0,40)){o.k=risk(o.r,o.h);if(o.k.t===2)continue;o.P=potency(o.r,o.h);res.push(o)}
@@ -496,9 +496,9 @@ function sjHtml(){if(!goal.length||!birds.length)return"";const Y=sjY||seasonYea
   const row=(x,c,r)=>`<div class="tr w1" style="--c:var(--${c})"><span class="tn">${esc(x.g)}${wgt(x.g)>1?` <small>· ${pt(wgt(x.g))}×</small>`:""}</span><span class="ts mut" style="font-size:.8rem">${r}</span></div>`;
   const lst=(t,c,a,r)=>a.length?`<h3 style="margin:12px 0 2px;font-size:.95rem">${t} (${a.length})</h3><div class="sl">${a.map(x=>row(x,c,r(x))).join("")}</div>`:"";
   let body=`<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><button class="btn" style="flex:none" onclick="sjY=${Y-1};rPairs()" aria-label="Vorig seizoen">‹</button><b style="flex:1;text-align:center">Seizoen ${Y}</b><button class="btn" style="flex:none" onclick="sjY=${Y+1};rPairs()" aria-label="Volgend seizoen">›</button></div>
-    <p class="mut" style="font-size:.85rem;margin:0">${st.ps.length} combinatie${st.ps.length===1?"":"s"} in dit seizoen (gekoppeld en gepland). Een kenmerk is goed aan bod als minstens één combinatie een ouder heeft die het sterk laat zien.</p>`;
+    <p class="mut" style="font-size:.85rem;margin:0">${st.ps.length} gekoppelde combinatie${st.ps.length===1?"":"s"} in dit seizoen. Een kenmerk is goed aan bod als minstens één combinatie een ouder heeft die het zelf sterk laat zien. Vererving via familie telt hier niet mee.</p>`;
   if(!st.ps.length)body+=`<p class="mut">Nog geen combinaties in dit seizoen.</p>`;
-  body+=lst("Goed aan bod","both",st.good,x=>`${x.n}× sterk`)+lst("Matig aan bod","org",st.mid,()=>"alleen zwak of middel")+lst("Nog aandacht nodig","bad",st.none,()=>"in geen combinatie");
+  body+=lst("Goed aan bod","both",st.good,x=>`${x.n}× sterk`)+lst("Nog aandacht nodig","bad",[...st.none,...st.mid],x=>x.best>0?"alleen zwak of middel":"in geen combinatie");
   body+=`<div id="sjadv">${sjOpen?sjAdvHtml(Y,st):""}</div>`;
   return `<details class="card" style="margin:12px 0 0"${sjOpen?" open":""} ontoggle="sjOpen=this.open;if(this.open){const e=$('sjadv');if(e&&!e.innerHTML)e.innerHTML=sjAdvHtml(${Y},sjStat(${Y}))}"><summary style="font-weight:700;cursor:pointer">Kenmerken per seizoen <span class="mut" style="font-weight:400">· ${Y}: ${st.good.length} goed, ${st.mid.length+st.none.length} aandacht</span></summary>${body}</details>`}
 function sjAdvHtml(Y,st){let body="";const adv=sjAdvice(Y,st);
@@ -511,7 +511,7 @@ function rPairs(){
   if(pd)return rPairForm();if(pvp)return rPairDetail();
   const nP=pairs.filter(p=>p.plan).length,nG=pairs.length-nP,sh=pst==="plan"?nP:nG;
   $("v-pairs").innerHTML=`<button class="btn pri" onclick="newPair()">+ Nieuwe combinatie</button>
-  ${sjHtml()}<div style="margin-top:12px">${seg([["","Combinaties ("+nG+")"],["plan","Gepland ("+nP+")"]],pst,"setPst")}</div>
+  <div style="margin-top:12px">${seg([["","Combinaties ("+nG+")"],["plan","Gepland ("+nP+")"]],pst,"setPst")}</div>${pst==="plan"?"":sjHtml()}
   ${pst==="plan"?'<p class="mut" style="font-size:.85rem;margin:8px 0 0">Combinaties die je nog wilt maken. Een broedplan kun je later maken. Tik op een combinatie en kies Markeer als gekoppeld zodra het zover is.</p>':""}
   <h2>${pst==="plan"?"Geplande combinaties":"Opgeslagen combinaties"} (${sh})</h2>
   ${sh?`<input id="pq" placeholder="Zoeken op naam of dier…" value="${esc(pq)}" oninput="pq=this.value;rPairList()"><div id="pl"></div>`:`<p class="mut">${pst==="plan"?"Nog geen geplande combinaties. Maak er een met de knop hierboven, of kies bij een dier Potentiële partners.":"Nog geen combinaties."}</p>`}`;
