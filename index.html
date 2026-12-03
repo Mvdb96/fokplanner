@@ -55,6 +55,7 @@ label:not(.chk):not(.btn),.fd>summary{font-size:.95rem}
 .fd{border-bottom:1px solid var(--bd);margin:0;padding:6px 0}.fd.first{border-top:1px solid var(--bd);margin-top:14px}.fd[open]>summary{margin-bottom:4px}
 .mut{font-weight:400}
 .seg.eq button{flex:1 1 0;min-width:0}
+.vk{position:relative}.vk>small{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:1px;font-size:.72em;line-height:1}
 .st3{margin:4px 0 2px}.st3 button{padding:6px 4px;font-size:.8rem;display:flex;align-items:center;justify-content:center;gap:4px}.st3 .vk{margin:0}
 .pb{display:inline-flex;width:2em;height:1.5em;align-items:center;justify-content:center;vertical-align:-.4em}
 .pb .hn.sm{height:auto!important;width:auto!important;max-height:100%!important;max-width:100%!important;vertical-align:baseline!important}.cl{white-space:nowrap;display:flex;align-items:center;gap:6px;order:-1;color:var(--tx);font-weight:600;font-size:.95rem;padding:0 2px 4px}.cx{position:absolute;right:8px;bottom:8px;padding:2px 9px}.fl{cursor:pointer;color:var(--tx);font-size:1rem;text-align:center}
@@ -256,16 +257,18 @@ const ORG=' style="border-color:var(--gry);color:var(--gry)"';
 const tp=t=>types[key(t)]||(isBad(t)?"check":"slider");
 
 const trs=(a,c,w)=>a.map(x=>`<span class="tr${w?" w1":""}" style="--c:${c}">${esc(x)}</span>`).join("");
-const tg=(t,b)=>{const sl=tp(t)==="slider",v=sv(b,t),car=isCar(b,t),isb=bad.some(x=>key(x)===key(t)),c=isb?"var(--bad)":car?"var(--gry)":sl&&v===1?"var(--org)":"var(--both)";return `<span class="tr" style="--c:${c}"><span class="tn">${esc(t)}</span><span class="ts">${car?`<span class="vk gy">${CAR}</span>`:sl?mk(v):tp(t)==="check"&&!isb?mk(3):""}</span></span>`};
+const tg=(t,b)=>{const sl=tp(t)==="slider",v=sv(b,t),car=isCar(b,t),isb=bad.some(x=>key(x)===key(t)),c=isb?"var(--bad)":car?"var(--gry)":sl&&v===1?"var(--org)":"var(--both)";return `<span class="tr" style="--c:${c}"><span class="tn">${esc(t)}</span><span class="ts">${car?`<span class="vk gy">${CAR}</span>`:sl?mk(v):!isb?mk(3):""}</span></span>`};
 
 function setStr(i,v){bd.lvl=bd.lvl||{};const t=bd.traits[i];bd.lvl[key(t)]=+v;const sx=$("sv"+i);if(sx)sx.innerHTML=mk(+v);const e=$("tg"+i);if(e)e.setAttribute("style",+v===1?"border-color:var(--gry);color:var(--gry)":(tcls(t).match(/style="(.*)"/)||[0,""])[1])}
+function mcYes(t){pushTrait(t);bd.car=bd.car||{};bd.car[key(t)]=true;rTraits()}
+function mcNo(t){bd.ncar=bd.ncar||{};bd.ncar[key(t)]=true;rTraits()}
 function togT(t,c){if(c)pushTrait(t);else{bd.traits=bd.traits.filter(x=>key(x)!==key(t));rTraits()}}
 function setSex(s){const ch=bd.sex!==s;bd.sex=s;if($("gl"))rTraits();if(ch&&$("bpk")){$("bpk").value="";kidSel=new Set();parRender("pk",s==="haan"?"hen":"haan");kidRender()}$("sxh").classList.toggle("pri",s==="haan");$("sxn").classList.toggle("pri",s==="hen")}
 const selRow=(lab,on,click,c,att)=>`<div class="tr w1 sel${on?" fo":""}" style="--c:${c||"var(--both)"}" ${att||""} onclick="${click}"><span class="tn">${lab}</span></div>`;
 function rTraits(){
   const have=bd.traits.map(key),fixed=[...goal,...bad].map(key);
   const ctl=(t,i,tagId)=>{const sl=tp(t)==="slider",v=sv(bd,t),car=isCar(bd,t);return sl?`<div class="seg eq st3" role="group" aria-label="Sterkte van ${esc(t)}">${[[1,"zwak"],[2,"middel"],[3,"sterk"]].map(([n,l])=>`<button type="button" class="${v===n?"on":""}" onclick="setStr(${i},${n});rTraits()">${mk(n)} <span>${l}</span></button>`).join("")}</div>`:(tp(t)==="check"?`<div class="trc"><label class="chk" style="font-size:.9rem;margin:0"><input type="checkbox" ${car?"checked":""} onchange="setCar(${i},this.checked)">Drager</label></div>`:"")};
-  const row=t=>{const on=have.includes(key(t)),sc=scope[key(t)],i=have.indexOf(key(t)),c=ctl(t,i);return selRow(`${esc(t)}${sc?` <small>· alleen ${sc==="haan"?"hanen":"hennen"}</small>`:""}${bonus[key(t)]?" <small>· pluspunt</small>":""}`,on,`togT(this.dataset.t,${on?0:1})`,isBad(t)?"var(--bad)":"var(--both)",`data-t="${esc(t)}"`)+(on&&c?`<div class="trx">${c}</div>`:"")};
+  const row=t=>{const on=have.includes(key(t)),sc=scope[key(t)],i=have.indexOf(key(t)),c=ctl(t,i);return selRow(`${esc(t)}${sc?` <small>· alleen ${sc==="haan"?"hanen":"hennen"}</small>`:""}${bonus[key(t)]?" <small>· pluspunt</small>":""}`,on,`togT(this.dataset.t,${on?0:1})`,isBad(t)?"var(--bad)":"var(--both)",`data-t="${esc(t)}"`)+(on&&c?`<div class="trx">${c}</div>`:!on&&mcar(bd,t)?`<div class="trx"><div class="mut" style="font-size:.85rem;margin:2px 0 6px">Mogelijk drager: een ouder heeft dit kenmerk.</div><div class="row"><button class="btn" data-t="${esc(t)}" onclick="mcYes(this.dataset.t)">Is drager</button><button class="btn" data-t="${esc(t)}" onclick="mcNo(this.dataset.t)">Geen drager</button></div></div>`:"")};
   const cb=a=>a.length?`<div class="sl">${a.map(row).join("")}</div>`:"";
   {const ap=g=>applies(bd,g),ty=goal.filter(g=>catOf(g)==="type"&&ap(g)),ex=goal.filter(g=>catOf(g)==="extra"&&ap(g)),gh=t=>`<div class="mut" style="font-size:.8rem;margin-top:6px">${t}</div>`;$("gl").innerHTML=(ex.length?gh("Typekenmerken")+cb(ty)+gh("Extra’s")+cb(ex):cb(ty))}if(!goal.filter(g=>applies(bd,g)).length)$("gl").innerHTML='<span class="mut">Geen fokdoel ingesteld.</span>';
   {const bb=bad.filter(g=>applies(bd,g));$("gb").innerHTML=cb(bb);$("gbw").classList.toggle("hide",!bb.length)}
@@ -339,7 +342,7 @@ function rPed(){
   <h2>${sxi(b.sex)} ${esc(b.name)}</h2>${nbx(b)||useN(b.id)?`<p style="margin:0 0 4px">${b.nieuw?`<span class="tag" style="margin:0">Nieuw bloed</span> `:nbKid(b)?`<span class="tag" style="margin:0">${(()=>{const[f,m]=parOf(b);return f&&f.nieuw&&m&&m.nieuw?"Vader en moeder: nieuw bloed":f&&f.nieuw?"Vader: nieuw bloed":"Moeder: nieuw bloed"})()}</span> `:""}${useN(b.id)?`<span class="mut" style="font-size:.85rem">${useN(b.id)}× eerder ingezet</span>`:""}</p>`:""}
   ${b.born?`<p class="mut" style="margin:0">Geboren: ${hasDate(b)?esc(dateNl(b))+(b.gone?"":" · "+esc(ageTxt(b))):esc(yr(b))}</p>`:""}${rvAt(b)&&!b.gone?`<p class="mut" style="margin:0">Opnieuw beoordelen op ${rvAt(b).m} maanden: ${esc(new Date(rvAt(b).d+"T12:00:00").toLocaleDateString("nl-NL",{day:"numeric",month:"long",year:"numeric"}))}</p>`:""}${b.gone?`<p style="margin:4px 0">${goneTag(b,true)}</p>`:""}
   ${barH(b)}<div class="mut" style="font-size:.8rem;margin-bottom:8px">Hoe dicht dit dier bij je fokdoel zit. Dubbel tellende kenmerken wegen zwaarder, ongewenste kenmerken trekken eraf.</div>${subFit(b)}
-  <details style="margin-top:14px"><summary style="font-size:1.17rem;font-weight:700;cursor:pointer">Kenmerken (${shT(b).length})</summary><div style="margin-top:6px">${shT(b).map(t=>tg(t,b)).join("")||'<span class="mut">Geen kenmerken ingevoerd</span>'}</div></details>
+  <details style="margin-top:14px"><summary style="font-size:1.17rem;font-weight:700;cursor:pointer">Kenmerken (${shT(b).length})</summary><div style="margin-top:6px">${shT(b).map(t=>tg(t,b)).join("")||'<span class="mut">Geen kenmerken ingevoerd</span>'}${mcRows(b)}</div></details>
   ${p?`<details open style="margin-top:14px"><summary style="font-size:1.17rem;font-weight:700;cursor:pointer">Ouders</summary><div class="mut" style="font-size:.8rem;margin:6px 0">Tik op de foto's om de combinatie te openen.</div><div class="kids" style="cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--bd);border-radius:12px" onclick="openPair('${p.id}',{t:'bird',id:'${pv}'})">${[bird(p.rooster),bird(p.hen)].map(x=>x?`<div class="kid" style="pointer-events:none">${th2(x,72)}<span>${esc(x.name)}</span></div>`:"").join('<span>×</span>')}</div></details>
 `:""}
   ${b.notes?`<h2>Notities</h2><p>${esc(b.notes)}</p>`:""}
@@ -361,7 +364,7 @@ function rBirds(){
   if(bd)return rBirdForm();if(pv)return rPed();
   const vm=vmode==="klein"?"klein":"groot";
   const ph0=b=>b.photo?`<img src="${b.photo}" alt="${esc(b.name)}">`:`<div class="ph">${sxi(b.sex)}</div>`,ph=b=>b.gone?`<div class="gone">${ph0(b)}</div>`:ph0(b);
-  const trs=b=>shT(b).map(t=>tg(t,b)).join("")||'<span class="mut">Geen kenmerken</span>';
+  const trs=b=>(shT(b).map(t=>tg(t,b)).join("")||'<span class="mut">Geen kenmerken</span>')+mcRows(b);
   const years=[...new Set(birds.map(yr).filter(Boolean))].sort().reverse();
   const used=[...new Map(birds.flatMap(b=>b.traits).map(t=>[key(t),t])).values()].filter(t=>!flt.sex||applies({sex:flt.sex},t)).sort((a,b)=>a.localeCompare(b));
   const act=(flt.sex?1:0)+(flt.traits.length?1:0)+(flt.year?1:0)+(flt.pres?1:0);
@@ -448,6 +451,10 @@ const alSrc=(b,g)=>{const sk=scope[key(g)];if(alOff||!b||b.sex!=="hen"||bonus[ke
   for(const k of birds){if(k.sex!=="haan"||!k.pair)continue;const q=pairs.find(x=>x.id===k.pair);if(q&&q.hen===b.id&&!(bird(q.rooster)&&val(bird(q.rooster),g)>0)){const v=alMap(val(k,g));if(v>m){m=v;w="zoon"}}}return m?{v:m,w}:null};
 const aanleg=(b,g)=>{const a=alSrc(b,g);return a?a.v:0};
 const vx=(b,g)=>val(b,g)||aanleg(b,g);
+const mcar=(b,g)=>{if(!b||tp(g)!=="check"||isBad(g)||bonus[key(g)]||hasT(b,g)||!applies(b,g)||(b.ncar&&b.ncar[key(g)]))return false;return parOf(b).some(p=>p&&hasT(p,g)&&applies(p,g))};
+const mcarL=b=>goal.filter(g=>mcar(b,g)),mcN=b=>mcarL(b).length;
+const mcRow=(b,g)=>`<span class="tr" style="--c:var(--gry)"><span class="tn">${esc(g)} <small class="mut">· mogelijk drager</small></span><span class="ts"><span class="vk gy" title="Mogelijk drager: een ouder heeft dit kenmerk">${CAR}<small>?</small></span></span></span>`;
+const mcRows=b=>mcarL(b).map(g=>mcRow(b,g)).join("");
 const badAl=(b,g)=>{if(alBadOff||!b||linked(g)||!applies(b,g)||bval(b,g)>0)return null;const p=pairs.find(x=>x.id===b.pair);if(!p)return null;const sh=x=>x&&hasT(x,g)&&!isCar(x,g)&&applies(x,g);const w=[sh(bird(p.rooster))?"vader":"",sh(bird(p.hen))?"moeder":""].filter(Boolean);return w.length?{v:.5,w:w.join(" en ")}:null};
 const bvx=(b,g)=>bval(b,g)||(badAl(b,g)?.5:0);
 const bval=(b,g)=>applies(b,g)&&hasT(b,g)?(isCar(b,g)?0.5:1):0;
@@ -462,7 +469,7 @@ const plusTag=n=>n>0?` <span title="Pluspunten" style="font-size:.75rem;color:va
 function potency(r,h){if(!goal.length)return{pct:0,present:0};const tot=nbTot(()=>true);let pen=0;bad.forEach(g=>{if(!linked(g))pen+=wgt(g)*Math.max(bvx(r,g),bvx(h,g))});const cmb=g=>{const a=vx(r,g),c=vx(h,g);return .75*Math.max(a,c)+.25*Math.min(a,c)};const{base}=blend(cmb);return{plus:Math.round(goal.filter(g=>bonus[key(g)]).reduce((a,g)=>a+wgt(g)*cmb(g),0)*10)/10,pct:Math.round(100*Math.min(1,Math.max(0,base-(tot?pen/tot:0)))),present:goal.filter(g=>!bonus[key(g)]&&(gset(r).has(key(g))||gset(h).has(key(g)))).length}}
 const barPct=(p,t,oc)=>`<div class="fit${oc?" fitx":""}" title="${t||p+'%'}"${oc?` onclick="event.stopPropagation();${oc}"`:""}><div class="bar"><i style="width:${p}%;background:${fcol(p)}"></i></div><b>${p}%</b></div>`;
 const alIc=a=>a.v===1?`<span class="vk gn" title="Aanleg via ${a.w==="zichzelf"?"eigen hen-kenmerk":a.w}, telt 1×">${CK2}<small>♂</small></span>`:`<span class="vk gy" title="Aanleg via ${a.w==="zichzelf"?"eigen hen-kenmerk":a.w}, telt half">${CK1}<small>♂</small></span>`;
-const gt=(b,list,pre="")=>list.map(g=>{const al=!val(b,g)?alSrc(b,g):null,car=isCar(b,g),sl=tp(g)==="slider",v=sv(b,g),c=al?"var(--gry)":car?"var(--gry)":sl&&v===1?"var(--org)":"var(--both)";return `<span class="tr" style="--c:${c}"><span class="tn">${pre}${esc(g)}</span><span class="ts">${al?alIc(al):car?`<span class="vk gy">${CAR}</span>`:sl?mk(v):tp(g)==="check"&&!isBad(g)?mk(3):""}</span></span>`}).join("")
+const gt=(b,list,pre="")=>list.map(g=>{const al=!val(b,g)?alSrc(b,g):null,car=isCar(b,g),sl=tp(g)==="slider",v=sv(b,g),c=al?"var(--gry)":car?"var(--gry)":sl&&v===1?"var(--org)":"var(--both)";return `<span class="tr" style="--c:${c}"><span class="tn">${pre}${esc(g)}</span><span class="ts">${al?alIc(al):car?`<span class="vk gy">${CAR}</span>`:sl?mk(v):!isBad(g)?mk(3):""}</span></span>`}).join("")
 const byName=(a,b)=>a.name.localeCompare(b.name,"nl",{numeric:true});
 const pairYear=p=>{const y=birds.filter(k=>k.pair===p.id).map(k=>+yr(k)).filter(Boolean);return y.length?Math.min(...y):(p.year||new Date(p.updated||Date.now()).getFullYear())};
 const grpHtml=(list,yf,render,wrap)=>{wrap=wrap||(x=>x);const out=[];let cur=null,buf=[];const flush=()=>{if(cur!==null)out.push(`<h2 class="yh">${cur}</h2>`+wrap(buf.join("")))};list.forEach(x=>{const y=+yf(x)||0,lab=y||"Jaar onbekend";if(lab!==cur){flush();cur=lab;buf=[]}buf.push(render(x))});flush();return out.join("")};
@@ -549,7 +556,7 @@ function rOver(q){q=q||pd;
     const rm=vis(r),hm=vis(h),rm2=vis2(r),hm2=vis2(h),both=[],ro=[],ho=[];
     const hal=new Map(goal.filter(g=>aanleg(h,g)>0).map(g=>[key(g),g]));hal.forEach((v,k)=>{if(!hm2.has(k))hm2.set(k,v)});
     rm2.forEach((v,k)=>hm2.has(k)?both.push(v):ro.push(v));hm2.forEach((v,k)=>{if(!rm2.has(k))ho.push(v)});
-    const dsc=(b,t)=>isCar(b,t)?"{cd}":tp(t)==="slider"?mkTok(sv(b,t)):tp(t)==="check"?"{c3}":"";
+    const dsc=(b,t)=>isCar(b,t)?"{cd}":tp(t)==="slider"?mkTok(sv(b,t)):"{c3}";
     const gnm=x=>x.replace(/ \((beide|haan|hen|[^()]*\{[ca]\w\}[^()]*)\)$/,""),fks_=q.focus||[],trc=x=>"tr"+(fks_.includes(key(gnm(x)))?" fo":""),trk=x=>{const g=goal.find(t=>key(t)===key(gnm(x)));return g?` onclick="togFk(decodeURIComponent('${encodeURIComponent(key(g))}')${q===pd?",1":""})"`:""};
     const sec=(c,t,a,hd)=>`<div class="sec" style="border-color:var(--${c})"><b><span class="dot" style="background:var(--${c})"></span>${t} (${a.length})</b>${hd&&a.length?`<div class="xh"><span class="ts xt"><span class="xc">haan</span><span class="xc">hen</span></span></div>`:""}<div>${a.map(x=>`<span class="${trc(x)}" style="--c:var(--${c})"${trk(x)}>${(m=>m?(q=>q?`<span class="tn">${m[1]}</span><span class="ts xt"><span class="xc">${fmk(q[1])}</span><span class="xc">${fmk(q[2])}</span></span>`:`<span class="tn">${m[1]}</span><span class="ts">${fmk(m[2])}</span>`)(m[2].match(/^haan (.*), hen (.*)$/)):`<span class="tn">${esc(x)}</span>`)(esc(x).match(/^(.*) \((beide|haan|hen|[^()]*\{[ca]\w\}[^()]*)\)$/))}</span>`).join("")||'<span class="mut">Geen</span>'}</div></div>`;
     const mis=goal.filter(g=>!bonus[key(g)]&&val(r,g)===0&&vx(h,g)===0);
@@ -572,7 +579,7 @@ function rMatch(){
   const fv=b=>mf.reduce((a,g)=>a+val(b,g),0);
   const fvis=b=>mf.filter(g=>hasT(b,g)&&applies(b,g));
   const th=b=>b.photo?`<img src="${b.photo}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none">`:`<div class="ph" style="width:56px;height:56px;flex:none">${sxi(b.sex)}</div>`;
-  const drop=(b,extra)=>`<details><summary>Kenmerken (${shT(b).length})</summary>${shT(b).map(t=>tg(t,b)).join("")||'<span class="mut">Geen kenmerken</span>'}${extra||""}</details>`;
+  const drop=(b,extra)=>`<details><summary>Kenmerken (${shT(b).length})</summary>${shT(b).map(t=>tg(t,b)).join("")||'<span class="mut">Geen kenmerken</span>'}${mcRows(b)}${extra||""}</details>`;
   const row=(b,top,btn,more)=>`<div class="card mr">${th(b)}<div style="flex:1;min-width:0"><b>${esc(b.name)}</b> <span class="mut">· ${sxl(b.sex)}${yr(b)?" · "+yr(b):""}</span>${goneTag(b,true)}${useTag(b)}${top}${drop(b,more)}<div style="margin-top:8px">${btn}</div></div></div>`;
   const pick=id=>`<button class="btn pri" onclick="mPick('${id}')">Kies</button>`;
   let h=`<div class="card"><label style="display:block">Uitgangspunt</label>${seg([["","Haan en hen"],["haan",`<span class="pb">${sxs("haan")}</span> Haan`],["hen",`<span class="pb">${sxs("hen")}</span> Hen`]],msex,"setMSex").replace('class="seg"','class="seg eq"')}<details class="fd first" style="margin-top:12px"${(mfOpen===null?!fks.length:mfOpen)?" open":""} ontoggle="mfOpen=this.open"><summary>Focuskenmerken <span class="mut" style="font-weight:400">(${fks.length} gekozen)</span></summary>${fks.length?`<div class="mut" style="font-size:.85rem;margin:2px 0 4px">${goal.filter(g=>fks.includes(key(g))).map(esc).join(", ")}</div>`:""}<div class="mut" style="font-size:.85rem">Kies één of meer kenmerken om op te focussen</div><div class="row" style="margin:6px 0 0"><button class="btn" onclick="allF()">Alles selecteren</button><button class="btn" onclick="noF()">Wissen</button></div><label class="chk" style="margin-top:8px"><input type="checkbox" ${showGone?"checked":""} onchange="setGone(this.checked)">Toon ook dieren die niet meer aanwezig zijn</label><div class="sl" style="margin-top:6px">${goal.map((g,i)=>msex&&!applies({sex:msex},g)?"":selRow(esc(g),fks.includes(key(g)),`togF(${i})`)).join("")||'<span class="mut">Stel eerst een fokdoel in.</span>'}</div></details></div>`;
@@ -587,7 +594,7 @@ function rMatch(){
     const btn=p=>{const r=s.sex==="haan"?s.id:p.id,hh=s.sex==="haan"?p.id:s.id;return `<button class="btn pri" onclick="startPair('${r}','${hh}',1)">Combineer</button>`};
     const list=pool.filter(b=>b.sex===opp&&!(nbx(b)&&useN(b.id)>0)).map(p=>{
       const P=potency(s,p),fp=mf.reduce((a,g)=>a+Math.max(vx(s,g),vx(p,g)),0),cov=mf.filter(g=>Math.max(vx(s,g),vx(p,g))>0).length;
-      return{p,P,fp,cov,comp:goal.filter(g=>vx(p,g)>vx(s,g)),mis:goal.filter(g=>!bonus[key(g)]&&vx(s,g)===0&&vx(p,g)===0),bu:bad.filter(g=>bvx(s,g)||bvx(p,g)),dr:goal.filter(g=>isCar(p,g)),k:risk(s.sex==="haan"?s:p,s.sex==="haan"?p:s)}}).sort((a,b)=>(a.k.fo>=.2499)-(b.k.fo>=.2499)||b.fp-a.fp||b.P.pct-a.P.pct||b.P.plus-a.P.plus||byName(a.p,b.p));
+      return{p,P,fp,cov,comp:goal.filter(g=>vx(p,g)>vx(s,g)),mis:goal.filter(g=>!bonus[key(g)]&&vx(s,g)===0&&vx(p,g)===0),bu:bad.filter(g=>bvx(s,g)||bvx(p,g)),dr:goal.filter(g=>isCar(p,g)),k:risk(s.sex==="haan"?s:p,s.sex==="haan"?p:s)}}).sort((a,b)=>(a.k.fo>=.2499)-(b.k.fo>=.2499)||b.fp-a.fp||b.P.pct-a.P.pct||mcN(b.p)-mcN(a.p)||b.P.plus-a.P.plus||byName(a.p,b.p));
     h+=`<h2 id="mgk">Gekozen dier</h2>`+row(s,`<div class="mut" style="font-size:.8rem">Fokdoel</div>${barH(s)}<div>${fvis(s).length} van ${fks.length} focuskenmerken</div><div>${gt(s,fvis(s))}</div>`,`<button class="btn" onclick="ms='';rMatch()">Ander dier</button>`)
     +`<h2>Beste ${oppN} erbij (${list.length})</h2><p class="mut">Bovenaan staan de dieren waarmee de combinatie je focuskenmerken het sterkst heeft. Bij gelijke stand telt de potentie van de combinatie, daarna het aantal pluspunten.${alOff?"":` <span class="vk gn" style="margin:0">${CK1}<small>♂</small></span> = aanleg via vader, zoon of eigen hen-kenmerk.`}</p>`
     +(list.map(x=>row(x.p,`<div class="mut" style="font-size:.8rem">Potentie combinatie</div>${barPct(x.P.pct,0,`expP('${s.id}','${x.p.id}')`)}${plusTag(x.P.plus)}<div><b>${x.cov} van ${fks.length}</b> focuskenmerken in de combinatie · ${x.P.present}/${goal.filter(g=>!bonus[key(g)]).length} raskenmerken aanwezig</div><div>${gt(x.p,mf.filter(g=>(hasT(x.p,g)&&applies(x.p,g))||aanleg(x.p,g)>0))}</div>${riskH(x.k)}`,btn(x.p),`<div class="mut">Vult aan:</div>${gt(x.p,x.comp,"+ ")||'<span class="mut">niets nieuws</span>'}<div class="mut">Ontbreekt nog:</div>${trs(x.mis,"var(--gry)",1)||'<span class="mut">niets</span>'}${x.bu.length?`<div class="mut">Ongewenst aanwezig:</div>${badRows(x.bu,[s,x.p])}`:""}`)).join("")||`<p class="mut">Er zijn nog geen ${oppN} toegevoegd.</p>`)}
@@ -606,7 +613,7 @@ function gAdd(kind){
   if(kind==="goal"){types[k]=ntype;if(+nwt>1)wt[k]=+nwt;if(ncat==="extra")cats[k]="extra";if(nbon)bonus[k]=true;if(nsc)scope[k]=nsc}else{if(+nwtB>1)wt[k]=+nwtB;if(nlink)link[k]=nlink}
   draft[id]="";if(kind==="goal"){nbon="";nsc=""}if(kind==="bad")nlink="";remember(t);saveGoal()}
 let nf=null;
-function nfOpen(){nf={name:"",kind:"type",type:"slider",wt:"1",scope:"",link:""};nfRender()}
+function nfOpen(){nf={name:"",kind:"type",type:"slider",wt:"1",scope:"",link:"",wm:"",wh:"1",wn:"1",al:"",hv:""};nfRender()}
 function nfSet(f,v){nf[f]=v;nfRender()}
 function nfRender(){
   let o=document.querySelector(".ov.nf");const first=!o;if(first){o=document.createElement("div");o.className="ov nf";o.style.cssText+=";align-items:center;padding:12px";o.onclick=e=>{if(e.target===o){nf=null;o.remove()}};document.body.appendChild(o)}
@@ -617,10 +624,13 @@ function nfRender(){
   <label>Soort kenmerk</label>${seg([["type","Gewenst: type"],["extra","Gewenst: extra"],["bonus","Pluspunt"],["bad","Ongewenst"]],nf.kind,"nfK")}
   <label>Invoer bij een dier</label>${seg(T3,nf.type,"nfT")}
   <label>Telt mee voor</label>${seg([["","Haan en hen"],["haan","Alleen haan"],["hen","Alleen hen"]],nf.scope,"nfS")}
-  ${nf.kind==="bonus"?"":`<label>Telt mee</label>${seg(W3,nf.wt,"nfW")}`}
-  ${nf.kind==="bad"?`<label>Tegenovergestelde van</label><select onchange="nf.link=this.value"><option value="">Geen</option>${goal.map(g=>`<option value="${esc(key(g))}"${nf.link===key(g)?" selected":""}>${esc(g)}</option>`).join("")}</select>`:""}</div>`;
+  ${nf.kind==="bonus"?`<div class="mut" style="font-size:.8rem">Pluspunt: telt niet mee in het percentage, ook niet als het ontbreekt. Het wordt apart getoond (★) en geeft de doorslag bij beste match als de percentages gelijk zijn.</div>`:""}
+  ${nf.kind!=="bad"&&nf.scope==="hen"?(()=>{const hs=goal.filter(x=>scope[key(x)]==="haan");return hs.length?`<label>Hoort bij (zelfde kenmerk bij hanen)</label>${seg([["","Geen"],...hs.map(x=>[key(x),esc(x)])],nf.hv,"nfHV")}<div class="mut" style="font-size:.8rem">Laat een hen dit kenmerk zien, dan telt dat in combinaties ook als aanleg voor het gekozen hanen-kenmerk (sterk = 1×, middel = half).</div>`:""})():""}
+  ${nf.kind!=="bad"&&nf.kind!=="bonus"&&nf.scope!=="hen"?`<label>Aanleg via familie bij hennen</label>${nf.scope==="haan"?`<div class="mut" style="font-size:.85rem">Telt automatisch mee, want dit kenmerk is alleen bij hanen te zien.</div>`:`${seg([["","Uit"],["1","Aan"]],nf.al,"nfAL")}<div class="mut" style="font-size:.8rem">Aan: laat een hen dit kenmerk zelf niet zien, dan telt in combinaties de aanleg via haar vader of zoon (sterk = 1×, middel = half). Laat ze het wel zien, dan telt haar eigen waarde.</div>`}`:""}
+  ${nf.kind==="bonus"?"":`<label>Telt mee</label>${nf.scope?seg(W3,nf.wt,"nfW"):seg([["","Zelfde voor haan en hen"],["1","Apart voor haan en hen"]],nf.wm,"nfWM")+(nf.wm?`<div style="font-size:.85rem;font-weight:600;margin-top:8px">Haan</div>${seg(W3,nf.wh,"nfWH")}<div style="font-size:.85rem;font-weight:600;margin-top:8px">Hen</div>${seg(W3,nf.wn,"nfWN")}`:seg(W3,nf.wt,"nfW"))}`}
+  ${nf.kind==="bad"?`<label>Tegenovergestelde van</label><select onchange="nf.link=this.value"><option value="">Geen</option>${goal.map(g=>`<option value="${esc(key(g))}"${nf.link===key(g)?" selected":""}>${esc(g)}</option>`).join("")}</select><div class="mut" style="font-size:.8rem">Heeft een dier dit kenmerk, dan ontbreekt het gewenste kenmerk al. Het telt dan niet nog eens als aftrek.</div>`:""}</div>`;
   if(first)setTimeout(()=>{const i=$("nfn");if(i)i.focus()},50)}
-const nfK=v=>nfSet("kind",v),nfT=v=>nfSet("type",v),nfS=v=>nfSet("scope",v),nfW=v=>nfSet("wt",v);
+const nfK=v=>nfSet("kind",v),nfT=v=>nfSet("type",v),nfS=v=>nfSet("scope",v),nfW=v=>nfSet("wt",v),nfWM=v=>nfSet("wm",v),nfWH=v=>nfSet("wh",v),nfWN=v=>nfSet("wn",v),nfAL=v=>nfSet("al",v),nfHV=v=>nfSet("hv",v);
 async function nfSave(){
   const t=($("nfn").value||"").trim();if(!t){$("nfn").focus();return}
   const bd_=nf.kind==="bad",own=bd_?bad:goal,oth=bd_?goal:bad;
@@ -628,6 +638,7 @@ async function nfSave(){
   if(oth.map(key).includes(key(t))){alert(bd_?"Dit kenmerk staat al in je fokdoel.":"Dit kenmerk staat al bij de ongewenste kenmerken.");return}
   own.push(t);const k=key(t);types[k]=nf.type;if(+nf.wt>1&&nf.kind!=="bonus")wt[k]=+nf.wt;if(nf.scope)scope[k]=nf.scope;
   if(nf.kind==="extra")cats[k]="extra";if(nf.kind==="bonus")bonus[k]=true;if(bd_&&nf.link)link[k]=nf.link;
+  if(nf.kind!=="bonus"&&!nf.scope&&nf.wm){wtx[k]={haan:+nf.wh,hen:+nf.wn};delete wt[k]}if(!bd_&&nf.kind!=="bonus"&&!nf.scope&&nf.al)alg[k]=true;if(!bd_&&nf.scope==="hen"&&nf.hv)hv[k]=nf.hv;
   remember(t);const o=document.querySelector(".ov.nf");if(o)o.remove();nf=null;await saveGoal()}
 function gGoAdd(){nfOpen()}
 function gGoAddOld(){const i=$("gt");if(!i)return;i.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>i.focus(),350)}
@@ -755,7 +766,7 @@ function rCmp(){
   const tile=b=>`<div class="pick${cmpIds.includes(b.id)?" on":""}" onclick="cmpT('${b.id}')">${b.photo?`<img src="${b.photo}" alt="">`:`<div class="ph">${sxi(b.sex)}</div>`}<span>${esc(b.name)}${yr(b)?" · "+esc(yr(b)):""}</span></div>`;
   let h=`<div class="card"><label style="display:block">Kies 2 tot 4 dieren om naast elkaar te zetten</label>${cmpIds.length===1&&bird(cmpIds[0])?`<p class="mut" style="margin:4px 0 0">Gekozen: <b>${esc(bird(cmpIds[0]).name)}</b>. Tik op een ander dier om te vergelijken.</p>`:""}<label class="chk" style="margin-top:6px"><input type="checkbox" ${showGone?"checked":""} onchange="cmpGone(this.checked)">Toon ook dieren die niet meer aanwezig zijn</label><div class="pickrow" style="margin-top:8px">${pool.map(tile).join("")||'<span class="mut">Nog geen dieren.</span>'}</div>${cmpIds.length?`<div style="margin-top:8px"><button class="btn" onclick="cmpIds=[];rCmp()">Wissen</button></div>`:""}</div>`;
   if(sel.length<2){h+=`<p class="mut">Kies minstens twee dieren om ze te vergelijken.</p>`;$("v-cmp").innerHTML=h;return}
-  const cell=(b,g)=>{if(!applies(b,g))return'<span class="mut" style="font-size:.7rem">telt niet</span>';if(!hasT(b,g))return'<span class="mut">–</span>';if(isCar(b,g))return'<span class="mut" style="font-size:.8rem">Drager</span>';return tp(g)==="slider"?mk(sv(b,g)):tp(g)==="check"?mk(3):mk(2)};
+  const cell=(b,g)=>{if(!applies(b,g))return'<span class="mut" style="font-size:.7rem">telt niet</span>';if(!hasT(b,g))return'<span class="mut">–</span>';if(isCar(b,g))return'<span class="mut" style="font-size:.8rem">Drager</span>';return tp(g)==="slider"?mk(sv(b,g)):mk(3)};
   const head=sel.map(b=>`<th onclick="openBird('${b.id}')" style="cursor:pointer">${b.photo?`<img src="${b.photo}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px">`:`<div class="ph" style="width:64px;height:64px;margin:0 auto">${sxi(b.sex)}</div>`}<div><b>${esc(b.name)}</b></div><div class="mut" style="font-size:.75rem;font-weight:400">${sxl(b.sex)}${yr(b)?" · "+esc(yr(b)):""}${b.gone?" · niet meer aanwezig":""}</div></th>`).join("");
   const fits=sel.map(fit),mx=Math.max(...fits);
   const rowG=g=>{const v=sel.map(b=>val(b,g)),m=Math.max(...v),diff=v.some(x=>x!==m);return `<tr><td class="lb">${esc(g)}${wgt(g)>1?` <span class="mut" style="font-size:.7rem">${pt(wgt(g))}×</span>`:""}</td>${sel.map((b,i)=>`<td${diff&&v[i]===m&&m>0?' class="bst"':""}>${cell(b,g)}</td>`).join("")}</tr>`};
@@ -951,7 +962,7 @@ function bStat(p){
   return{txt:"Gepland",ph:0,q}}
 const bNext=q=>q.ev.find(e=>e.d>=todayI());
 function reco(b,n){const opp=b.sex==="haan"?"hen":"haan";
-  return birds.filter(x=>x.sex===opp&&!x.gone&&!(nbx(x)&&useN(x.id)>0)).map(p=>{const r=b.sex==="haan"?b:p,h=b.sex==="haan"?p:b;return{p,P:potency(r,h),comp:goal.filter(g=>vx(p,g)>vx(b,g)),bu:bad.filter(g=>bvx(b,g)||bvx(p,g)),mis:goal.filter(g=>!bonus[key(g)]&&vx(b,g)===0&&vx(p,g)===0),k:risk(r,h)}}).sort((a,c)=>(a.k.fo>=.2499)-(c.k.fo>=.2499)||c.P.pct-a.P.pct||c.P.plus-a.P.plus||byName(a.p,c.p)).slice(0,n||5)}
+  return birds.filter(x=>x.sex===opp&&!x.gone&&!(nbx(x)&&useN(x.id)>0)).map(p=>{const r=b.sex==="haan"?b:p,h=b.sex==="haan"?p:b;return{p,P:potency(r,h),comp:goal.filter(g=>vx(p,g)>vx(b,g)),bu:bad.filter(g=>bvx(b,g)||bvx(p,g)),mis:goal.filter(g=>!bonus[key(g)]&&vx(b,g)===0&&vx(p,g)===0),k:risk(r,h)}}).sort((a,c)=>(a.k.fo>=.2499)-(c.k.fo>=.2499)||c.P.pct-a.P.pct||mcN(c.p)-mcN(a.p)||c.P.plus-a.P.plus||byName(a.p,c.p)).slice(0,n||5)}
 const bTL=q=>{const nx=bNext(q);return `<div class="tl">${q.ev.map(e=>`<div class="tli${e.d<todayI()?" past":""}${e===nx?" cur":""}"><i></i><div><b>${fmtL(e.d)}</b> <span class="mut">· ${relD(e.d)}</span><div>${e.t}</div></div></div>`).join("")}</div>`};
 const bInfo=q=>q.inl?(q.early?`<p style="color:var(--bad);margin:8px 0">Let op: eieren die vóór ${fmtL(q.sp)} zijn gelegd kunnen nog van een andere haan zijn.</p>`:""):`<p class="mut" style="margin:8px 0">Eieren sparen duurt ongeveer ${q.days} dagen (rekening houdend met 2 eieren per 3 dagen).</p>${q.late?`<p style="color:var(--bad);margin:8px 0">Dat is te kort dag: haan en hen hadden al op ${fmtL(q.start)} gekoppeld moeten zijn. Koppel je ze vandaag, dan kun je op zijn vroegst inleggen op ${fmtL(q.earliest)}.</p>`:""}${q.days>10?`<p style="color:var(--bad);margin:8px 0">Let op: eieren die langer dan ± 10 dagen liggen komen minder goed uit. Bewaar ze koel (12 tot 16 °C), de punt naar beneden, en draai ze elke dag. Overweeg anders in twee rondes te broeden.</p>`:""}`;
 function bNew(r,h){bp={id:uid(),rooster:r,hen:h,mode:"plan",start:todayI(),tdate:"",eggs:12,fert:14,hatch:21,bstart:"",notes:"",done:false,isNew:true};bv=null;bch=false;show("brood")}
