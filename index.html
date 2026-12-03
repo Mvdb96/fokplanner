@@ -352,7 +352,7 @@ const mkTok=v=>"{c"+v+"}";
 const fmk=t=>t.replace(/\{c1\}/g,`<span class="vk gy">${CK1}</span>`).replace(/\{c2\}/g,`<span class="vk gn">${CK1}</span>`).replace(/\{cd\}/g,`<span class="vk gy">${CAR}</span>`).replace(/\{c3\}/g,`<span class="vk gn">${CK2}</span>`).replace(/\{a1\}/g,`<span class="vk gn" title="Aanleg via familie, telt 1×">${CK2}<small>♂</small></span>`).replace(/\{a5\}/g,`<span class="vk gy" title="Aanleg via familie, telt half">${CK1}<small>♂</small></span>`);
 function toggleMenu(o){const m=$("mn"),h=m.classList.contains("hide");m.classList.toggle("hide",o===undefined?!h:!o)}
 const seg=(opts,cur,fn)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${v===cur?"on":""}" onclick="${fn}('${v}')">${l}</button>`).join("")}</div>`;
-let fOpen=false;const icF='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>';const icL='<svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><rect x="3" y="3" width="14" height="14" rx="2"/></svg>';
+let fOpen=false,ftOpen=null;const icF='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>';const icL='<svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><rect x="3" y="3" width="14" height="14" rx="2"/></svg>';
 const icS='<svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><rect x="2" y="2" width="7" height="7" rx="1"/><rect x="11" y="2" width="7" height="7" rx="1"/><rect x="2" y="11" width="7" height="7" rx="1"/><rect x="11" y="11" width="7" height="7" rx="1"/></svg>';
 function setSexF(v){flt.sex=v;rBirds()}
 function togFT(t){const k=key(t);flt.traits=flt.traits.some(x=>key(x)===k)?flt.traits.filter(x=>key(x)!==k):[...flt.traits,t];rBirds()}
@@ -375,7 +375,7 @@ function rBirds(){
   <div onclick="tab('chicks')" style="cursor:pointer;margin:0 0 12px"><h2 class="yh" style="display:flex;align-items:center;gap:6px;margin-top:4px">Kuikens <span class="mut" style="font-weight:400;font-size:1rem">(${chicks.length})</span><span style="flex:1"></span><span class="mut">›</span></h2>${chicks.length?`<div style="display:flex;gap:6px;overflow:hidden">${chicks.slice().sort((a,b)=>(b.born||"").localeCompare(a.born||"")).slice(0,6).map(c=>c.photo?`<img src="${c.photo}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none">`:`<div style="width:44px;height:44px;flex:none;border-radius:8px;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center">🐣</div>`).join("")}${chicks.length>6?`<div class="mut" style="align-self:center;font-size:.85rem">+${chicks.length-6}</div>`:""}</div>`:`<div class="mut" style="font-size:.85rem">Nog geen kuikens. Tik om kuikens in te voeren.</div>`}</div>
   ${fOpen?`<div class="card">
   <label>Geslacht</label>${seg([["","Alle"],["haan",sxl("haan")],["hen",sxl("hen")]],flt.sex,"setSexF")}
-  <label>Kenmerken <span class="mut">(het dier heeft ze allemaal, dragers tellen mee)</span></label><div class="sl" style="margin-bottom:10px">${used.map(t=>selRow(esc(t),flt.traits.some(x=>key(x)===key(t)),"togFT(this.dataset.t)",isBad(t)?"var(--bad)":"var(--both)",`data-t="${esc(t)}"`)).join("")||'<span class="mut">Nog geen kenmerken</span>'}</div>
+  <details class="fd first" style="margin:12px 0 6px"${(ftOpen===null?flt.traits.length>0:ftOpen)?" open":""} ontoggle="ftOpen=this.open"><summary>Kenmerken <span class="mut" style="font-weight:400">(${flt.traits.length} gekozen)</span></summary><div class="mut" style="font-size:.85rem">Het dier heeft ze allemaal, dragers tellen mee.</div><div class="sl" style="margin-bottom:6px">${used.map(t=>selRow(esc(t),flt.traits.some(x=>key(x)===key(t)),"togFT(this.dataset.t)",isBad(t)?"var(--bad)":"var(--both)",`data-t="${esc(t)}"`)).join("")||'<span class="mut">Nog geen kenmerken</span>'}</div></details>
   <label>Aanwezigheid</label>${seg([["","Alle"],["aanwezig","Aanwezig"],["weg","Niet meer aanwezig"]],flt.pres,"setPresF")}
   <label>Geboortejaar</label><select onchange="setF('year',this.value)">${op("","Alle",flt.year)}${years.map(y=>op(y,y,flt.year)).join("")}</select>
   ${act?'<button class="btn" onclick="clrF()">Filters wissen</button>':""}</div>`:""}
@@ -481,12 +481,37 @@ function setPst(v){pst=v;rPairs()}
 function setPlanF(v){pd.plan=!!v;$("pstw").innerHTML=pstSeg()}
 const pstSeg=()=>seg([["","Gekoppeld"],["1","Gepland (nog niet gekoppeld)"]],pd.plan?"1":"","setPlanF");
 async function pTogglePlan(id){const p=pairs.find(x=>x.id===id);if(!p)return;p.plan=!p.plan;await put("pairs",p);if(pvp)rPairDetail();else rPairs()}
+/* ---------- Seizoensoverzicht kenmerken ---------- */
+let sjY=null,sjOpen=false;
+const cmbV=(r,h,g)=>{const a=vx(r,g),c=vx(h,g);return .75*Math.max(a,c)+.25*Math.min(a,c)};
+function sjStat(Y){const ps=pairs.filter(p=>pairYear(p)===Y&&bird(p.rooster)&&bird(p.hen)),gs=goal.filter(g=>!bonus[key(g)]);
+  const all=gs.map(g=>{let best=0,n=0;ps.forEach(p=>{const v=cmbV(bird(p.rooster),bird(p.hen),g);if(v>best)best=v;if(v>=.75)n++});return{g,best,n}});
+  return{ps,all,good:all.filter(x=>x.best>=.75),mid:all.filter(x=>x.best>0&&x.best<.75),none:all.filter(x=>x.best===0)}}
+function sjAdvice(Y,st){const need=st.all.filter(x=>x.best<.75);if(!need.length)return[];const have=new Set(st.ps.map(p=>p.rooster+"|"+p.hen));
+  const ok=b=>!b.gone&&!(nbx(b)&&useN(b.id)>0),rs=birds.filter(b=>b.sex==="haan"&&ok(b)),hs=birds.filter(b=>b.sex==="hen"&&ok(b)),out=[];
+  rs.forEach(r=>hs.forEach(h=>{if(have.has(r.id+"|"+h.id))return;let gain=0;const imp=[];need.forEach(x=>{const v=cmbV(r,h,x.g),d=v-x.best;if(d>0){gain+=wgt(x.g)*d;if(v>=.75||x.best===0)imp.push(x.g)}});if(gain>0)out.push({r,h,gain:Math.round(gain*1000)/1000,imp})}));
+  out.sort((a,b)=>b.gain-a.gain);const res=[];for(const o of out.slice(0,40)){o.k=risk(o.r,o.h);if(o.k.t===2)continue;o.P=potency(o.r,o.h);res.push(o)}
+  return res.sort((a,b)=>b.gain-a.gain||b.P.pct-a.P.pct).slice(0,3)}
+function sjHtml(){if(!goal.length||!birds.length)return"";const Y=sjY||seasonYear(),ys=[...new Set(pairs.map(pairYear))];const st=sjStat(Y);
+  const row=(x,c,r)=>`<div class="tr w1" style="--c:var(--${c})"><span class="tn">${esc(x.g)}${wgt(x.g)>1?` <small>· ${pt(wgt(x.g))}×</small>`:""}</span><span class="ts mut" style="font-size:.8rem">${r}</span></div>`;
+  const lst=(t,c,a,r)=>a.length?`<h3 style="margin:12px 0 2px;font-size:.95rem">${t} (${a.length})</h3><div class="sl">${a.map(x=>row(x,c,r(x))).join("")}</div>`:"";
+  let body=`<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><button class="btn" style="flex:none" onclick="sjY=${Y-1};rPairs()" aria-label="Vorig seizoen">‹</button><b style="flex:1;text-align:center">Seizoen ${Y}</b><button class="btn" style="flex:none" onclick="sjY=${Y+1};rPairs()" aria-label="Volgend seizoen">›</button></div>
+    <p class="mut" style="font-size:.85rem;margin:0">${st.ps.length} combinatie${st.ps.length===1?"":"s"} in dit seizoen (gekoppeld en gepland). Een kenmerk is goed aan bod als minstens één combinatie een ouder heeft die het sterk laat zien.</p>`;
+  if(!st.ps.length)body+=`<p class="mut">Nog geen combinaties in dit seizoen.</p>`;
+  body+=lst("Goed aan bod","both",st.good,x=>`${x.n}× sterk`)+lst("Matig aan bod","org",st.mid,()=>"alleen zwak of middel")+lst("Nog aandacht nodig","bad",st.none,()=>"in geen combinatie");
+  body+=`<div id="sjadv">${sjOpen?sjAdvHtml(Y,st):""}</div>`;
+  return `<details class="card" style="margin:12px 0 0"${sjOpen?" open":""} ontoggle="sjOpen=this.open;if(this.open){const e=$('sjadv');if(e&&!e.innerHTML)e.innerHTML=sjAdvHtml(${Y},sjStat(${Y}))}"><summary style="font-weight:700;cursor:pointer">Kenmerken per seizoen <span class="mut" style="font-weight:400">· ${Y}: ${st.good.length} goed, ${st.mid.length+st.none.length} aandacht</span></summary>${body}</details>`}
+function sjAdvHtml(Y,st){let body="";const adv=sjAdvice(Y,st);
+  if(st.mid.length+st.none.length){body+=`<h3 style="margin:14px 0 2px;font-size:.95rem">Advies: deze combinaties vullen het seizoen het best aan</h3>`;
+    body+=adv.length?adv.map(a=>`<div class="card" style="margin:8px 0;padding:10px"><div style="display:flex;align-items:center;gap:8px"><span style="flex:none;width:48px">${th2(a.r,48)}</span><b>×</b><span style="flex:none;width:48px">${th2(a.h,48)}</span><div style="min-width:0;flex:1"><div style="font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(a.r.name)}</b> × <b>${esc(a.h.name)}</b></div><div class="mut" style="font-size:.75rem">Potentie</div>${barPct(a.P.pct,0,`expP('${a.r.id}','${a.h.id}')`)}</div></div>${a.imp.length?`<div style="font-size:.85rem;margin-top:6px">Versterkt: ${a.imp.map(esc).join(", ")}</div>`:`<div class="mut" style="font-size:.85rem;margin-top:6px">Versterkt matige kenmerken iets.</div>`}${a.k.t===1?`<div class="rk" style="--c:var(--org);margin-top:6px">Let op: hoge inteelt</div>`:""}<button class="btn pri" style="width:100%;margin-top:8px" onclick="sjMake('${a.r.id}','${a.h.id}',${Y})">Combinatie maken</button></div>`).join(""):`<p class="mut">Geen combinatie gevonden die deze kenmerken aanvult. Mogelijk heeft geen beschikbaar dier ze.</p>`}
+  return body}
+function sjMake(r,h,Y){const st=sjStat(Y),need=new Set(st.all.filter(x=>x.best<.75).map(x=>key(x.g)));pd={id:uid(),name:"",rooster:r,hen:h,notes:"",updated:Date.now(),year:Y,focus:goal.filter(g=>need.has(key(g))&&cmbV(bird(r),bird(h),g)>0).map(key)};show("pairs");scrollTo(0,0)}
 function startPair(r,h,fk){pd={id:uid(),name:"",rooster:r,hen:h,notes:"",updated:Date.now(),year:seasonYear()};if(fk&&mf.length)pd.focus=mf.map(key);show("pairs")}
 function rPairs(){
   if(pd)return rPairForm();if(pvp)return rPairDetail();
   const nP=pairs.filter(p=>p.plan).length,nG=pairs.length-nP,sh=pst==="plan"?nP:nG;
   $("v-pairs").innerHTML=`<button class="btn pri" onclick="newPair()">+ Nieuwe combinatie</button>
-  <div style="margin-top:12px">${seg([["","Combinaties ("+nG+")"],["plan","Gepland ("+nP+")"]],pst,"setPst")}</div>
+  ${sjHtml()}<div style="margin-top:12px">${seg([["","Combinaties ("+nG+")"],["plan","Gepland ("+nP+")"]],pst,"setPst")}</div>
   ${pst==="plan"?'<p class="mut" style="font-size:.85rem;margin:8px 0 0">Combinaties die je nog wilt maken. Een broedplan kun je later maken. Tik op een combinatie en kies Markeer als gekoppeld zodra het zover is.</p>':""}
   <h2>${pst==="plan"?"Geplande combinaties":"Opgeslagen combinaties"} (${sh})</h2>
   ${sh?`<input id="pq" placeholder="Zoeken op naam of dier…" value="${esc(pq)}" oninput="pq=this.value;rPairList()"><div id="pl"></div>`:`<p class="mut">${pst==="plan"?"Nog geen geplande combinaties. Maak er een met de knop hierboven, of kies bij een dier Potentiële partners.":"Nog geen combinaties."}</p>`}`;
