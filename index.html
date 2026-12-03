@@ -842,9 +842,11 @@ const saveRens=()=>put("meta",{id:"rennen",list:rens});
 const REN_POLY=[[45,375],[110,350],[200,355],[300,405],[440,345],[500,380],[520,425],[640,425],[670,410],[670,430],[550,488],[410,540],[290,540],[140,478],[40,430]].map(([x,y])=>[x/700,y/700]);
 const inPoly=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
 function renSlots(n){if(!n)return{d:0,pts:[]};let d=Math.min(.16,.44/Math.sqrt(n));
-  for(let k=0;k<60;k++){const r=d/2,m=r*.75,g=d/5,c=[];for(let y=.3;y<.82;y+=g)for(let x=.03;x<.99;x+=g){if(inPoly(x,y,REN_POLY)&&inPoly(x-m,y,REN_POLY)&&inPoly(x+m,y,REN_POLY)&&inPoly(x,y+m,REN_POLY)&&inPoly(x,y-m*.6,REN_POLY))c.push([x,y])}
-    c.sort((a,b)=>Math.hypot(a[0]-.5,(a[1]-.66)*1.6)-Math.hypot(b[0]-.5,(b[1]-.66)*1.6));const sel=[];for(const p of c){if(sel.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>=d*1.04))sel.push(p);if(sel.length>=n*3+6)break}
-    if(sel.length>=n)return{d,pts:sel}; d*=.96}
+  for(let k=0;k<60;k++){const r=d/2,m=r*.75,g=d/6,c=[];for(let y=.28;y<.82;y+=g)for(let x=.03;x<.99;x+=g){if(inPoly(x,y,REN_POLY)&&inPoly(x-m,y,REN_POLY)&&inPoly(x+m,y,REN_POLY)&&inPoly(x,y+m,REN_POLY)&&inPoly(x,y-m*.6,REN_POLY))c.push([x,y])}
+    const cen=(a,b)=>Math.hypot(a[0]-.5,(a[1]-.66)*1.6)-Math.hypot(b[0]-.5,(b[1]-.66)*1.6);
+    for(const srt of [cen,(a,b)=>a[1]-b[1]||a[0]-b[0],(a,b)=>b[1]-a[1]||a[0]-b[0]]){const cc=c.slice().sort(srt),sel=[];for(const p of cc){if(sel.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>=d*1.04))sel.push(p);if(sel.length>=n*3+6)break}
+      if(sel.length>=n){sel.sort(cen);return{d,pts:sel}}}
+    d*=.97}
   return{d,pts:[]}}
 const coopHtml=(r,click,ed)=>{const bs=r.birds.map(anyB).filter(Boolean),pos=r.pos||{},okP=b=>pos[b.id]&&inPoly(pos[b.id][0],pos[b.id][1],REN_POLY),fix=bs.filter(okP).map(b=>pos[b.id]),free=bs.filter(b=>!okP(b));
   let L,asg;for(let k=bs.length;;k+=2){L=renSlots(k);const used=[...fix];asg=[];for(const q of L.pts){if(asg.length>=free.length)break;if(used.some(u=>Math.hypot(u[0]-q[0],u[1]-q[1])<L.d*.95))continue;used.push(q);asg.push(q)}if(asg.length>=free.length||k>bs.length*4+8){let i=0;while(asg.length<free.length&&L.pts.length)asg.push(L.pts[i++%L.pts.length]);break}}
