@@ -124,6 +124,7 @@ h3.gh{margin:14px 0 4px;font-size:1rem;color:var(--mut)}
 .shb{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border-radius:99px;color:#fff;background:var(--c);font-weight:700;font-size:.85rem}
 .shc{border-left:5px solid var(--c);margin:0 0 10px}.shh{margin:12px 0 6px;font-size:1rem}
 .cmp tr.lkc td.lb{padding-left:16px;font-weight:500;border-left:3px solid var(--org)}.cmp tr.lkc td:not(.bst){background:var(--bg)}
+.cmp tr.tr2 td{vertical-align:top}.cmp tr.tr2 td.lb{padding-top:8px}.cmp .cmm{display:flex;gap:3px;align-items:center;justify-content:center;min-height:26px}.cmp .cmr{display:flex;gap:4px;justify-content:center;margin-top:1px}.cmp .cmr .vk{font-size:.8em}.cmp .sm{font-size:.68rem;font-weight:400;color:var(--mut);line-height:1.2;margin-top:2px}
 </style>
 </head>
 <body>
@@ -825,14 +826,20 @@ function rCmp(){
   const head=sel.map(b=>`<th onclick="openBird('${b.id}')" style="cursor:pointer">${b.photo?`<img src="${b.photo}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px">`:`<div class="ph" style="width:64px;height:64px;margin:0 auto">${sxi(b.sex)}</div>`}<div><b>${esc(b.name)}</b></div><div class="mut" style="font-size:.75rem;font-weight:400">${sxl(b.sex)}${yr(b)?" · "+esc(yr(b)):""}${b.gone?" · niet meer aanwezig":""}</div></th>`).join("");
   const fits=sel.map(fit),mx=Math.max(...fits);
   const kidG=x=>goal.filter(c=>c!==x&&hv[key(c)]===key(x)&&scope[key(c)]==="hen"),kidB=x=>bad.filter(c=>link[key(c)]===key(x)&&linked(c)),isKidG=c=>!!hv[key(c)]&&scope[key(c)]==="hen"&&goal.some(x=>x!==c&&key(x)===hv[key(c)]);
-   const rowG=(g,ch)=>{const v=sel.map(b=>vx(b,g)),m=Math.max(...v),diff=v.some(x=>x!==m);return `<tr${ch?' class="lkc"':""}><td class="lb">${ch?'<span class="mut">↳ </span>':""}${esc(g)}${bonus[key(g)]?' <span class="mut" style="font-size:.7rem">pluspunt</span>':""}${wgt(g)>1?` <span class="mut" style="font-size:.7rem">${pt(wgt(g))}×</span>`:""}</td>${sel.map((b,i)=>`<td${diff&&v[i]===m&&m>0?' class="bst"':""}>${cell(b,g)}</td>`).join("")}</tr>`};
-   const rowB=(g,ch)=>`<tr${ch?' class="lkc"':""}><td class="lb" style="color:var(--bad)">${ch?'<span class="mut">↳ </span>':""}${esc(g)}</td>${sel.map(b=>`<td>${hasT(b,g)?`<span class="vk" style="color:var(--bad)">${CK1}</span>`:badAl(b,g)?'<span class="mut" style="font-size:.7rem">aanleg</span>':'<span class="mut">–</span>'}</td>`).join("")}</tr>`;
-   const grp=g=>rowG(g)+kidG(g).map(c=>rowG(c,true)+kidB(c).map(d=>rowB(d,true)).join("")).join("")+kidB(g).map(d=>rowB(d,true)).join("");
-   const top=l=>l.filter(g=>!isKidG(g)).map(grp).join("");
+   const tk=(b,g)=>{if(!applies(b,g)||!hasT(b,g))return"";if(isCar(b,g))return'<span class="mut" style="font-size:.8rem">Drager</span>';return tp(g)==="slider"?mk(sv(b,g)):mk(3)};
+   const rowG=g=>{const ks=kidG(g),all=[g,...ks],bs=[...kidB(g),...ks.flatMap(kidB)];
+     const vals=sel.map(b=>Math.max(...all.map(x=>vx(b,x)))),m=Math.max(...vals),diff=vals.some(x=>x!==m);
+     const lab=`<td class="lb">${esc(g)}${bonus[key(g)]?' <span class="mut" style="font-size:.7rem">pluspunt</span>':""}${wgt(g)>1?` <span class="mut" style="font-size:.7rem">${pt(wgt(g))}×</span>`:""}${ks.map(c=>`<div class="sm">+ ${esc(c)} (alleen ${scope[key(c)]})${bonus[key(c)]?", pluspunt":""}</div>`).join("")}${bs.map(c=>`<div class="sm" style="color:var(--bad)">${esc(c)} (ongewenst)</div>`).join("")}</td>`;
+     return `<tr class="tr2">${lab}${sel.map((b,i)=>{const parts=all.map(x=>tk(b,x)).filter(Boolean);let main;
+       if(parts.length)main=parts.join("");else{const al=all.map(x=>val(b,x)?null:alSrc(b,x)).find(Boolean);main=al?alIc(al):all.every(x=>!applies(b,x))?'<span class="mut" style="font-size:.7rem">telt niet</span>':'<span class="mut">–</span>'}
+       const red=bs.map(c=>hasT(b,c)?`<span class="vk" style="color:var(--bad)" title="Ongewenst: ${esc(c)}">${CK1}</span>`:badAl(b,c)?`<span class="mut" style="font-size:.65rem" title="Ongewenst: ${esc(c)}">aanleg</span>`:"").join("");
+       return `<td class="cm${diff&&vals[i]===m&&m>0?" bst":""}"><div class="cmm">${main}</div>${red?`<div class="cmr">${red}</div>`:""}</td>`}).join("")}</tr>`};
+   const rowB=g=>`<tr class="tr2"><td class="lb" style="color:var(--bad)">${esc(g)}</td>${sel.map(b=>`<td class="cm"><div class="cmm">${hasT(b,g)?`<span class="vk" style="color:var(--bad)">${CK1}</span>`:badAl(b,g)?'<span class="mut" style="font-size:.7rem">aanleg</span>':'<span class="mut">–</span>'}</div></td>`).join("")}</tr>`;
+   const top=l=>l.filter(g=>!isKidG(g)).map(rowG).join("");
    const hasEx=goal.some(g=>catOf(g)==="extra"),secR=t=>`<tr><td colspan="${sel.length+1}" class="sec">${t}</td></tr>`,rowsG=hasEx?secR("Typekenmerken")+top(goal.filter(g=>catOf(g)==="type"))+secR("Extra’s")+top(goal.filter(g=>catOf(g)==="extra")):top(goal);
-   const badU=bad.filter(g=>!linked(g)),rowsB=badU.map(g=>rowB(g)).join("");
+   const badU=bad.filter(g=>!linked(g)),rowsB=badU.map(rowB).join("");
    const fx=[...goal,...bad].map(key),oth=sel.map(b=>b.traits.filter(t=>!fx.includes(key(t))));
-  h+=`<div class="cmpw"><table class="cmp"><tr><th class="lb"></th>${head}</tr><tr><td class="lb">Fokdoel</td>${sel.map((b,i)=>`<td${fits[i]===mx&&fits.some(x=>x!==mx)?' class="bst"':""}><b style="color:${fcol(fits[i])}">${fits[i]}%</b></td>`).join("")}</tr>${rowsG}${badU.length?`<tr><td colspan="${sel.length+1}" class="sec">Ongewenst</td></tr>${rowsB}`:""}${oth.some(a=>a.length)?`<tr><td colspan="${sel.length+1}" class="sec">Overige kenmerken</td></tr><tr><td class="lb"></td>${oth.map(a=>`<td style="font-size:.75rem">${a.map(esc).join("<br>")||'<span class="mut">–</span>'}</td>`).join("")}</tr>`:""}</table></div><p class="mut" style="font-size:.8rem">De groene achtergrond laat per kenmerk zien welk dier er het sterkst in is. Gekoppelde kenmerken staan onder hun hoofdkenmerk met ↳. Een vinkje met ♂ of ♀ is aanleg via familie. Tik op een dier bovenaan om het te openen.</p>`;
+  h+=`<div class="cmpw"><table class="cmp"><tr><th class="lb"></th>${head}</tr><tr><td class="lb">Fokdoel</td>${sel.map((b,i)=>`<td${fits[i]===mx&&fits.some(x=>x!==mx)?' class="bst"':""}><b style="color:${fcol(fits[i])}">${fits[i]}%</b></td>`).join("")}</tr>${rowsG}${badU.length?`<tr><td colspan="${sel.length+1}" class="sec">Ongewenst</td></tr>${rowsB}`:""}${oth.some(a=>a.length)?`<tr><td colspan="${sel.length+1}" class="sec">Overige kenmerken</td></tr><tr><td class="lb"></td>${oth.map(a=>`<td style="font-size:.75rem">${a.map(esc).join("<br>")||'<span class="mut">–</span>'}</td>`).join("")}</tr>`:""}</table></div><p class="mut" style="font-size:.8rem">De groene achtergrond laat per kenmerk zien welk dier er het sterkst in is. Gekoppelde kenmerken staan in dezelfde rij, in kleine letters onder de naam. Een rood vinkje onder het dier betekent dat het dier het ongewenste kenmerk heeft. Een grijs vinkje met ♂ of ♀ is aanleg via familie, voor een kenmerk dat het dier zelf niet laat zien. Tik op een dier bovenaan om het te openen.</p>`;
   $("v-cmp").innerHTML=h}
 let kidSel=new Set();
 function kidT(id){kidSel.has(id)?kidSel.delete(id):kidSel.add(id);kidRender()}
@@ -984,21 +991,21 @@ function ckTraitsHtml(){
 function selOpenC(id){ckFrom(id);ckRet="sel"}
 async function selSetQ(sx,d){selQ[sx]=Math.max(0,Math.min(30,(selQ[sx]||0)+d));await put("meta",{id:"selq",q:selQ,a:selA});rSel()}
 function selAdvice(){
-  const gs=goal.filter(g=>!bonus[key(g)]),items=[],sfm={};
+  const gs=goal.filter(g=>!bonus[key(g)]),bgs=goal.filter(g=>bonus[key(g)]),items=[],sfm={};
   const rated=chicks.filter(selRated),unrated=chicks.filter(c=>!selRated(c));
   ["haan","hen",""].forEach(sx=>{
     const list=rated.filter(c=>(c.sex||"")===sx);if(!list.length)return;
     const act=b=>!b.gone&&!b.nofok,stock=birds.filter(b=>act(b)&&(!sx||b.sex===sx)),opp=sx?birds.filter(b=>act(b)&&b.sex!==sx):[];
-    const covS={},cov={};gs.forEach(g=>{const m=Math.max(0,...stock.map(b=>vx(b,g)));covS[key(g)]=m;cov[key(g)]=m});
+    const covS={},cov={};gs.forEach(g=>{const m=Math.max(0,...stock.map(b=>vx(b,g)));covS[key(g)]=m;cov[key(g)]=m});bgs.forEach(g=>{const m=Math.max(0,...stock.map(b=>vx(b,g)*pmul(b,g)));covS[key(g)]=m;cov[key(g)]=m});
     const sf=stock.length?Math.round(stock.reduce((a,b)=>a+fit(b),0)/stock.length):null;sfm[sx]=sf;
-    const gainOf=c=>withS(sx,()=>{let tw=0,gw=0;const uniqS=[],str=[];gs.forEach(g=>{const w=wgt(g);tw+=w;const k=key(g),d=vx(c,g)-cov[k];if(d>.0001){gw+=w*d;(cov[k]<=0?uniqS:str).push(g)}});return{pct:tw?100*gw/tw:0,uniqS,str}});
+    const gainOf=c=>withS(sx,()=>{let tw=0,gw=0;const uniqS=[],str=[];gs.forEach(g=>{const w=wgt(g);tw+=w;const k=key(g),d=vx(c,g)-cov[k];if(d>.0001){gw+=w*d;(cov[k]<=0?uniqS:str).push(g)}});let pg=0;const uniqP=[];bgs.forEach(g=>{const k=key(g),d=vx(c,g)*pmul(c,g)-cov[k];if(d>.0001){pg+=wgt(g)*d;uniqP.push(g)}});return{pct:tw?100*gw/tw:0,pPct:tw?50*pg/tw:0,uniqS,str,uniqP,tw}});
     const partner=c=>{if(!sx)return null;let best=null;opp.forEach(p=>{const r=sx==="haan"?c:p,h=sx==="haan"?p:c,P=potency(r,h).pct,k=risk(r,h),v=P-(k.t===2?100:k.t===1?8:0);if(!best||v>best.v)best={p,P,k,v}});return best};
     const pool=list.map(c=>({c,sx,fit:fit(c),bads:bad.filter(g=>bval(c,g)>0)})),order=[];
-    while(pool.length){let best=null;pool.forEach(x=>{x.gain=gainOf(x.c);x.marg=x.fit+1.5*x.gain.pct;if(!best||x.marg>best.marg)best=x});
-      order.push(best);pool.splice(pool.indexOf(best),1);gs.forEach(g=>{cov[key(g)]=Math.max(cov[key(g)],vx(best.c,g))})}
+    while(pool.length){let best=null;pool.forEach(x=>{x.gain=gainOf(x.c);x.plus=plusOf(x.c);x.marg=x.fit+1.5*x.gain.pct+x.gain.pPct+(x.gain.tw?x.plus*100/x.gain.tw:0);if(!best||x.marg>best.marg)best=x});
+      order.push(best);pool.splice(pool.indexOf(best),1);gs.forEach(g=>{cov[key(g)]=Math.max(cov[key(g)],vx(best.c,g))});bgs.forEach(g=>{cov[key(g)]=Math.max(cov[key(g)],vx(best.c,g)*pmul(best.c,g))})}
     const N=sx?selQ[sx]:0,res=sx?Math.max(1,Math.round(N/2)):0,pl=sx?SELPL[sx].toLowerCase():"fokdieren";
     order.forEach((x,i)=>{
-      const g=x.gain,nothing=g.pct<.5,weak=x.fit<35&&g.pct<3,below=sf!==null&&x.fit<sf-5&&g.pct<3;
+      const g=x.gain,nothing=g.pct+g.pPct<.5,weak=x.fit<35&&g.pct<3,below=sf!==null&&x.fit<sf-5&&g.pct<3;
       x.rank=i+1;x.part=partner(x.c);
       if(!sx)x.cls=weak?"nee":"twijfel";
       else if(weak)x.cls="nee";
@@ -1007,6 +1014,7 @@ function selAdvice(){
       const R=[],P=(c,t)=>R.push({c,x:t});
       if(g.uniqS.length)P("var(--both)",`Heeft ${g.uniqS.map(esc).join(", ")}: dat heeft nog niemand in je stapel`);
       if(g.str.length)P("var(--both)",`Sterker in ${g.str.map(esc).join(", ")} dan wat je al hebt`);
+      if(g.uniqP.length)P("var(--both)",`Pluspunt ${g.uniqP.map(esc).join(", ")}: geen ander in je stapel heeft het even sterk`);else if(x.plus>0)P("var(--gry)",`Heeft pluspunt ${bgs.filter(b2=>applies(x.c,b2)&&val(x.c,b2)>0).map(esc).join(", ")}`);
       if(i===0&&order.length>1)P("var(--both)",`Hoogste score van de ${pl} in deze lichting (${x.fit}%)`);
       else if(sf!==null&&x.fit>=sf+5)P("var(--both)",`Scoort ${x.fit}%, hoger dan je huidige ${pl} (gemiddeld ${sf}%)`);
       x.bads.forEach(b=>P("var(--bad)",`Ongewenst kenmerk: ${esc(b)}`));
@@ -1024,21 +1032,25 @@ function selAdvice(){
 function setSelMode(v){selMode=v;rSel()}
 async function selSetA(sx,d){const n=birds.filter(b=>!b.gone&&!b.nofok&&b.sex===sx).length;selA[sx]=Math.max(0,Math.min(n,(selA[sx]||0)+d));await put("meta",{id:"selq",q:selQ,a:selA});rSel()}
 function selAfv(){
-  kinM={};const act=b=>!b.gone&&!b.nofok,gs=goal.filter(g=>!bonus[key(g)]),out=[];
+  kinM={};const act=b=>!b.gone&&!b.nofok,gs=goal.filter(g=>!bonus[key(g)]),bgs=goal.filter(g=>bonus[key(g)]),out=[];
   ["haan","hen"].forEach(sx=>{
     let pool=birds.filter(b=>act(b)&&b.sex===sx);if(!pool.length)return;
     const opp=birds.filter(b=>act(b)&&b.sex!==sx),pl=sx==="haan"?"hanen":"hennen",op=sx==="haan"?"hennen":"hanen";
     const K=Math.min(selA[sx]||0,pool.length),fits=new Map(pool.map(b=>[b.id,fit(b)])),avgF=Math.round(pool.reduce((a,b)=>a+fits.get(b.id),0)/pool.length);
     const cover=(o,b)=>withS(sx,()=>{let t=0,c=0;gs.forEach(g=>{const vb=vx(b,g);if(vb>0){const w=wgt(g);t+=w;if(vx(o,g)>=vb-.0001)c+=w}});return t?c/t:1});
-    const info=(b,rest)=>withS(sx,()=>{let tw=0,gw=0;const uniq=[];
+    const avgC=Math.round(10*pool.reduce((a,b)=>a+gs.filter(g=>applies(b,g)&&val(b,g)>0).length,0)/pool.length)/10;
+    const info=(b,rest)=>withS(sx,()=>{let tw=0,gw=0,pg=0;const uniq=[],uniqP=[];
       gs.forEach(g=>{const w=wgt(g);tw+=w;const mx=Math.max(0,...rest.map(o=>vx(o,g))),d=vx(b,g)-mx;if(d>.0001){gw+=w*d;uniq.push(g)}});
+      bgs.forEach(g=>{const mx=Math.max(0,...rest.map(o=>vx(o,g)*pmul(o,g))),d=vx(b,g)*pmul(b,g)-mx;if(d>.0001){pg+=wgt(g)*d;uniqP.push(g)}});
       const kins=opp.map(p=>kinF(b,p)),mk=kins.length?kins.reduce((a,x)=>a+x,0)/kins.length:0,rel=kins.filter(x=>x>=.125-1e-9).length;
       const div=100*(1-Math.min(1,4*mk)),inb=Math.round(inbF(b)*1000)/10,age=yr(b)?new Date().getFullYear()-(+yr(b)):null,ageP=age!==null&&age>=5?8:0,nb=nbx(b)?10:0;
       const kids=birds.filter(x=>pairs.some(p=>p.id===x.pair&&(p.rooster===b.id||p.hen===b.id))).length,f=fits.get(b.id),gain=tw?100*gw/tw:0;
-      return{b,f,gain,uniq,rel,inb,age,nb,kids,val:f+1.5*gain+.3*div+nb-inb-ageP+Math.min(6,kids)}});
+      const ap=gs.filter(g=>applies(b,g)),cnt=ap.filter(g=>val(b,g)>0).length,plus=plusOf(b),pn=bgs.filter(g=>applies(b,g)&&val(b,g)>0);return{b,f,gain,uniq,rel,inb,age,nb,kids,cnt,tot:ap.length,uniqP,plus,pn,val:2*f+gain+(tw?50*pg/tw+100*plus/tw:0)+.3*div+nb-inb-ageP+Math.min(6,kids)}});
     const why=(x,rest,keep)=>{const R=[],P=(c,t)=>R.push({c,x:t}),b=x.b,bads=bad.filter(g=>bval(b,g)>0),cp=pairs.filter(p=>!p.plan&&(p.rooster===b.id||p.hen===b.id));
       if(keep){
         if(x.uniq.length)P("var(--both)",`Enige van je ${pl} met ${x.uniq.map(esc).join(", ")} (of het sterkst)`);
+        if(x.uniqP.length)P("var(--both)",`Enige van je ${pl} met pluspunt ${x.uniqP.map(esc).join(", ")} (of het sterkst)`);else if(x.pn.length)P("var(--both)",`Heeft pluspunt ${x.pn.map(esc).join(", ")}`);
+        if(x.cnt>=avgC+1)P("var(--both)",`Heeft ${x.cnt} van de ${x.tot} kenmerken: veel in één dier`);
         if(x.nb)P("var(--both)","Nieuw bloed in je lijn");
         if(x.f>=avgF+5)P("var(--both)",`Scoort ${x.f}%, hoger dan het gemiddelde van je ${pl} (${avgF}%)`);
         if(opp.length&&!x.rel)P("var(--gry)",`Niet verwant aan je ${op}`);
@@ -1046,8 +1058,10 @@ function selAfv(){
         return R}
       if(x.f<avgF-5)P("var(--bad)",`Scoort ${x.f}% voor je fokdoel, lager dan het gemiddelde van je ${pl} (${avgF}%)`);else P("var(--gry)",`Scoort ${x.f}% voor je fokdoel (gemiddeld ${avgF}%)`);
       bads.forEach(g=>P("var(--bad)",`Ongewenst kenmerk: ${esc(g)}`));
-      if(x.gain<.5){const v=rest.map(o=>({o,c:cover(o,b)})).sort((a,c)=>c.c-a.c)[0];P("var(--bad)",v&&v.c>=.9?`Heeft niets wat een ander niet ook heeft: ${esc(v.o.name)} heeft dezelfde of sterkere kenmerken`:`Heeft niets wat je andere ${pl} niet ook hebben`)}
-      else P("var(--org)",`Let op: je verliest ${x.uniq.map(esc).join(", ")}, dat heeft geen ander even sterk`);
+      if(x.cnt<avgC-.4)P("var(--bad)",`Heeft maar ${x.cnt} van de ${x.tot} kenmerken (gemiddeld ${avgC})`);else P("var(--gry)",`Heeft ${x.cnt} van de ${x.tot} kenmerken`);
+      if(x.pn.length)P("var(--gry)",`Heeft pluspunt ${x.pn.map(esc).join(", ")}`);
+      if(x.gain<.5&&!x.uniqP.length){const v=rest.map(o=>({o,c:cover(o,b)})).sort((a,c)=>c.c-a.c)[0];P("var(--bad)",v&&v.c>=.9?`Heeft niets wat een ander niet ook heeft: ${esc(v.o.name)} heeft dezelfde of sterkere kenmerken`:`Heeft niets wat je andere ${pl} niet ook hebben`)}
+      else P("var(--org)",`Let op: je verliest ${x.uniq.concat(x.uniqP).map(esc).join(", ")}, dat heeft geen ander even sterk`);
       if(opp.length&&x.rel)P("var(--bad)",x.rel===opp.length?`Verwant aan al je ${op}: lastig te combineren`:`Verwant aan ${x.rel} van je ${opp.length} ${op} (inteelt)`);
       if(x.inb>=6.25)P("var(--bad)",`Zelf ingeteeld (${x.inb}%)`);
       if(x.age!==null&&x.age>=5)P("var(--bad)",`Ouder dier (${x.age} jaar)`);
@@ -1075,7 +1089,7 @@ function rSelB(el,hd){
     if(g.removed.length)h+=`<h3 class="shh" style="color:var(--bad)">Laat gaan (${g.removed.length})</h3>`+g.removed.map(x=>card(x,"var(--bad)")).join("");
     if(g.doubt.length)h+=`<h3 class="shh" style="color:var(--org)">Twijfel: eerstvolgende kandidaten (${g.doubt.length})</h3>`+g.doubt.map(x=>card(x,"var(--org)")).join("");
     if(g.keep.length)h+=`<details class="fd"><summary>Houden (${g.keep.length})</summary>${g.keep.map(x=>card(x,"var(--both)")).join("")}</details>`});
-  h+=`<details class="fd"><summary>Hoe komt dit advies tot stand?</summary><div class="mut" style="font-size:.85rem"><p>Per dier telt de score voor je fokdoel, op basis van de kenmerken die je hebt ingevuld.</p><p>De app haalt per geslacht één voor één het dier weg dat je het minst mist. Een dier met kenmerken die ook bij een ander dier zitten, is minder waard. Een dier dat als enige een kenmerk heeft, is meer waard.</p><p>Afstamming telt ook mee. Een dier dat verwant is aan veel van je dieren van het andere geslacht, of zelf ingeteeld is, scoort lager. Nieuw bloed, nakomelingen en een gekoppelde combinatie tellen mee als reden om te houden of op te letten. Dieren van 5 jaar of ouder krijgen een kleine aftrek.</p><p>Dieren die al zijn uitgesloten van fokken of die niet meer aanwezig zijn, doen niet mee.</p><p>Het is een hulpmiddel. Let ook zelf op gezondheid, bouw en karakter.</p></div></details>`;
+  h+=`<details class="fd"><summary>Hoe komt dit advies tot stand?</summary><div class="mut" style="font-size:.85rem"><p>Per dier telt de score voor je fokdoel, op basis van de kenmerken die je hebt ingevuld. Een dier dat veel kenmerken in zich verenigt, telt zwaarder dan een dier dat maar één bijzonder kenmerk heeft. Pluspunten tellen ook mee, als extra bovenop de score.</p><p>De app haalt per geslacht één voor één het dier weg dat je het minst mist. Een dier met kenmerken die ook bij een ander dier zitten, is minder waard. Een dier dat als enige een kenmerk heeft, is meer waard.</p><p>Afstamming telt ook mee. Een dier dat verwant is aan veel van je dieren van het andere geslacht, of zelf ingeteeld is, scoort lager. Nieuw bloed, nakomelingen en een gekoppelde combinatie tellen mee als reden om te houden of op te letten. Dieren van 5 jaar of ouder krijgen een kleine aftrek.</p><p>Dieren die al zijn uitgesloten van fokken of die niet meer aanwezig zijn, doen niet mee.</p><p>Het is een hulpmiddel. Let ook zelf op gezondheid, bouw en karakter.</p></div></details>`;
   el.innerHTML=h}
 function rSel(){
   const el=$("v-sel"),hd='<div class="hrow"><h2>Selectiehulp</h2></div>'+seg([["kuikens","Kuikens"],["fokdieren","Fokdieren"]],selMode,"setSelMode");
@@ -1092,7 +1106,7 @@ function rSel(){
   ["haan","hen",""].forEach(sx=>{const g=it.filter(x=>x.sx===sx);if(!g.length)return;
     h+=`<h2 style="margin-top:16px">${sx?sxs(sx)+" ":""}${SELPL[sx]} <span class="mut" style="font-weight:400;font-size:1rem">(${g.length})</span></h2>`;
     BK.forEach(([id,t,col])=>{const l=g.filter(x=>x.cls===id);if(!l.length)return;h+=`<h3 class="shh" style="color:${col}">${t} (${l.length})</h3>`+l.map(card).join("")})});
-  h+=`<details class="fd"><summary>Hoe komt dit advies tot stand?</summary><div class="mut" style="font-size:.85rem"><p>Elk kuiken krijgt een score voor je fokdoel, op basis van de kenmerken die je hebt ingevuld, net als bij je fokdieren.</p><p>Daarna kiest de app per geslacht de beste kuikens, één voor één. Een kuiken wint punten als het iets heeft wat je fokdieren en de al gekozen kuikens nog niet hebben, of sterker hebben. Een tweede kuiken met dezelfde kenmerken is dus minder waard.</p><p>Het aantal dat je wilt houden bepaalt hoeveel er groen worden. De eerstvolgende kuikens zijn reserve. De rest die niets toevoegt, een lage score heeft of onder je huidige dieren zit, staat bij niet houden.</p><p>Bij elk kuiken staat de beste partner uit je bestaande fokdieren, met de potentie van die combinatie en een waarschuwing bij inteelt.</p><p>Het is een hulpmiddel. Let ook zelf op gezondheid, bouw en karakter.</p></div></details>`;
+  h+=`<details class="fd"><summary>Hoe komt dit advies tot stand?</summary><div class="mut" style="font-size:.85rem"><p>Elk kuiken krijgt een score voor je fokdoel, op basis van de kenmerken die je hebt ingevuld, net als bij je fokdieren. Pluspunten tellen ook mee.</p><p>Daarna kiest de app per geslacht de beste kuikens, één voor één. Een kuiken wint punten als het iets heeft wat je fokdieren en de al gekozen kuikens nog niet hebben, of sterker hebben. Een tweede kuiken met dezelfde kenmerken is dus minder waard.</p><p>Het aantal dat je wilt houden bepaalt hoeveel er groen worden. De eerstvolgende kuikens zijn reserve. De rest die niets toevoegt, een lage score heeft of onder je huidige dieren zit, staat bij niet houden.</p><p>Bij elk kuiken staat de beste partner uit je bestaande fokdieren, met de potentie van die combinatie en een waarschuwing bij inteelt.</p><p>Het is een hulpmiddel. Let ook zelf op gezondheid, bouw en karakter.</p></div></details>`;
   el.innerHTML=h}
 let ckSel=null;
 function ckTog(id){const i=ckSel.indexOf(id);if(i>=0)ckSel.splice(i,1);else ckSel.push(id);rChicks()}
