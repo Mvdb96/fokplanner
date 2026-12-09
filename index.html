@@ -1380,17 +1380,34 @@ const bNm=id=>{const b=bird(id);return b?esc(b.name):"(verwijderd)"};
 const bTh=b=>b.photo?`<img src="${b.photo}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none">`:`<div class="ph" style="width:56px;height:56px;flex:none">${sxi(b.sex)}</div>`;
 const BK={samen:"Koppelen",vrucht:"Bevr.?",sparen:"Sparen",inleg:"Inleg",schouw:"Schouw",keren:"Rust",uit:"Uitkomst"};
 const bModeOf=p=>p.mode||(p.bstart?"al":"plan");
+function bAct(p,q){if(p.done||bModeOf(p)==="al")return"";const t=todayI();
+  if(!p.sstart)return `<div style="margin:10px 0"><button class="btn pri" style="width:100%" onclick="bSpStart('${p.id}')">Start sparen</button><div class="mut" style="font-size:.8rem;margin-top:4px">Het sparen loopt vanaf het moment dat je tikt, tot je Eieren inleggen kiest.</div></div>`;
+  return `<div style="margin:10px 0"><div style="font-size:.9rem;margin-bottom:6px">Sparen sinds ${fmtL(p.sstart)} (dag ${Math.max(1,diffD(p.sstart,t)+1)})</div><button class="btn pri" style="width:100%" onclick="bInleg('${p.id}')">Eieren inleggen</button><div style="margin-top:6px"><button class="btn" style="font-size:.8rem;padding:2px 10px" onclick="bSpUndo('${p.id}')">Sparen ongedaan maken</button></div></div>`}
+function bSpStart(id){const p=brood.find(x=>x.id===id);if(!p)return;const t=todayI(),q=bPlan(p);
+  ask(`Sparen starten vanaf vandaag (${fmtL(t)})?<br><span class="mut">Het plan wordt hierop aangepast. Bij ${q.eggs} eieren kun je ± ${fmtL(addD(t,q.days))} inleggen. Je tikt zelf op Eieren inleggen als het zover is.</span>`,async()=>{
+    if(p.mode==="inleg"||p.mode==="uit"){p.start=q.start;p.mode="plan"}
+    if(!p.start||p.start>t)p.start=t;
+    p.sstart=t;await saveBrood();rBrood()},"pri")}
+function bSpUndo(id){const p=brood.find(x=>x.id===id);if(!p)return;ask("Sparen ongedaan maken?<br><span class=\"mut\">Het plan gaat terug naar de eerdere planning.</span>",async()=>{delete p.sstart;await saveBrood();rBrood()},"pri")}
+function bInleg(id){const p=brood.find(x=>x.id===id);if(!p)return;
+  const o=document.createElement("div");o.className="ov";
+  o.innerHTML=`<div class="card" style="max-width:340px;margin:16px"><p style="margin-top:0"><b>Hoeveel eieren leg je in?</b></p><input type="number" id="bie" min="1" max="60" inputmode="numeric" value="${Math.max(1,+p.eggs||12)}"><div class="row" style="margin-top:10px"><button class="btn pri" id="bio">Verder</button><button class="btn" id="bin">Annuleren</button></div></div>`;
+  document.body.appendChild(o);const inp=o.querySelector("#bie");inp.focus();inp.select();
+  o.querySelector("#bin").onclick=()=>o.remove();
+  o.querySelector("#bio").onclick=()=>{const n=Math.round(+inp.value);if(!(n>=1&&n<=60)){inp.focus();return}o.remove();
+    const t=todayI(),hd=+p.hatch||21;
+    ask(`Vandaag ${n} ei${n===1?"":"eren"} inleggen?<br><span class="mut">Het sparen stopt. Verwachte uitkomst: ${fmtL(addD(t,hd))}.</span>`,async()=>{p.eggs=n;p.bstart=t;p.mode="al";if(!p.start)p.start=p.sstart||"";await saveBrood();rBrood()},"pri")}}
 function bPlan(p){
   const fert=+p.fert||14,eggs=Math.max(1,+p.eggs||12),hd=+p.hatch||21,days=Math.ceil(eggs*1.5),mode=bModeOf(p),T=todayI();
   let start=p.start||"",b0,sp;
-  if(mode==="al"){b0=p.bstart||T;sp=start?addD(start,fert):""}
+  if(mode==="al"){b0=p.bstart||T;sp=p.sstart||(start?addD(start,fert):"")}
   else if(mode==="inleg"||mode==="uit"){const t=p.tdate||addD(T,fert+days+(mode==="uit"?hd:0));b0=mode==="uit"?addD(t,-hd):t;sp=addD(b0,-days);start=addD(sp,-fert)}
-  else{start=start||T;sp=addD(start,fert);b0=addD(sp,days)}
+  else{start=start||T;sp=p.sstart||addD(start,fert);b0=addD(sp,days)}
   const hatch=addD(b0,hd),inl=mode==="al",ev=[];
   if(start)ev.push({d:start,k:"samen",t:inl?"Haan en hen gekoppeld.":"Haan en hen koppelen."});
-  if(!inl){if(fert>10)ev.push({d:addD(start,10),k:"vrucht",t:"Eerste eieren kunnen nu al van de nieuwe haan zijn (nog niet zeker)."});
-    ev.push({d:sp,k:"sparen",t:"Eieren zijn zeker bevrucht door deze haan. Begin met eieren sparen."})}
-  else if(sp&&sp<=b0)ev.push({d:sp,k:"vrucht",t:"Vanaf deze datum gelegde eieren zijn zeker van deze haan."});
+  if(!inl){if(fert>10&&addD(start,10)<sp)ev.push({d:addD(start,10),k:"vrucht",t:"Eerste eieren kunnen nu al van de nieuwe haan zijn (nog niet zeker)."});
+    ev.push({d:sp,k:"sparen",t:p.sstart&&sp===p.sstart?"Gestart met eieren sparen.":"Eieren zijn zeker bevrucht door deze haan. Begin met eieren sparen."})}
+  else if(sp&&sp<=b0)ev.push(p.sstart&&sp===p.sstart?{d:sp,k:"sparen",t:"Gestart met eieren sparen."}:{d:sp,k:"vrucht",t:"Vanaf deze datum gelegde eieren zijn zeker van deze haan."});
   ev.push({d:b0,k:"inleg",t:inl?"Eieren in de broedmachine of onder de hen gelegd.":"Genoeg eieren (± "+eggs+"). Leg ze in de broedmachine of onder de hen."});
   ev.push({d:addD(b0,7),k:"schouw",t:"Eerste keer schouwen (lichten). Onbevruchte eieren eruit."});
   ev.push({d:addD(b0,14),k:"schouw",t:"Tweede keer schouwen."});
@@ -1404,7 +1421,7 @@ function bStat(p){
   if(p.done||n(q.hatch)>3)return{txt:"Afgerond",ph:4,q};
   if(n(q.hatch)>=0)return{txt:"Kuikens verwacht",ph:3,q};
   if(n(q.b0)>=0)return{txt:"Broeden, dag "+(n(q.b0)+1)+" van "+q.hd,ph:3,q};
-  if(!q.inl&&n(q.sp)>=0)return{txt:"Eieren sparen",ph:2,q};
+  if(!q.inl&&n(q.sp)>=0)return{txt:"Eieren sparen, dag "+(n(q.sp)+1),ph:2,q};
   if(q.start&&n(q.start)>=0)return{txt:"Gekoppeld, wachten op bevruchting (dag "+(n(q.start)+1)+")",ph:1,q};
   return{txt:"Gepland",ph:0,q}}
 const bNext=q=>q.ev.find(e=>e.d>=todayI());
@@ -1478,6 +1495,7 @@ function rBrood(){
     ${m==="plan"?`<label>Datum van koppelen</label>${dateIn(bp.start||"","bpF('start',this.value)")}`:""}
     ${m==="inleg"||m==="uit"?`<label>${m==="inleg"?"Gewenste inlegdatum":"Gewenste uitkomstdatum"}</label>${dateIn(bp.tdate||"","bpF('tdate',this.value)")}`:""}
     ${m==="al"?`<label>Eieren ingelegd op</label>${dateIn(bp.bstart||"","bpF('bstart',this.value)")}<label>Haan en hen gekoppeld sinds <span class="mut">(optioneel)</span></label>${dateIn(bp.start||"","bpF('start',this.value)")}`:""}
+    ${bp.sstart&&m!=="al"?`<label>Sparen gestart op</label>${dateIn(bp.sstart,"bpF('sstart',this.value)")}`:""}
     ${e?`<label>Hoeveel eieren wil je broeden?</label><input type="number" min="1" max="60" inputmode="numeric" value="${bp.eggs}" oninput="bpF('eggs',this.value)">
     <label>Vanaf wanneer zijn de eieren zeker van deze haan?</label><select onchange="bpF('fert',this.value)"><option value="14"${+bp.fert===14?" selected":""}>Na 14 dagen (zeker)</option><option value="10"${+bp.fert===10?" selected":""}>Na 10 dagen (eerder, minder zeker)</option></select>`:""}
     <label>Broedduur in dagen</label><input type="number" min="17" max="30" inputmode="numeric" value="${bp.hatch}" oninput="bpF('hatch',this.value)">
@@ -1489,7 +1507,7 @@ function rBrood(){
   if(pl){
     const s=bStat(pl),q=s.q,t=todayI();
     const est=!q.inl&&diffD(q.sp,t)>=0&&diffD(q.b0,t)<0?`<p style="margin:8px 0">Verwacht ± ${Math.min(q.eggs,Math.floor(diffD(q.sp,t)*2/3))} van ${q.eggs} eieren tot nu toe.</p>`:"";
-    h+=`<button class="btn" onclick="bBack()">‹ Terug</button><div class="card" style="margin-top:10px"><h2 style="margin-top:0">Broedplan</h2>${bTiles(pl.rooster,pl.hen)}<div><span class="tag" style="margin:0">${s.txt}</span></div>${est}${pl.notes?`<p class="mut" style="white-space:pre-wrap">${esc(pl.notes)}</p>`:""}${bInfo(q)}${bTL(q)}${bChicks(pl,q)}
+    h+=`<button class="btn" onclick="bBack()">‹ Terug</button><div class="card" style="margin-top:10px"><h2 style="margin-top:0">Broedplan</h2>${bTiles(pl.rooster,pl.hen)}<div><span class="tag" style="margin:0">${s.txt}</span></div>${est}${pl.notes?`<p class="mut" style="white-space:pre-wrap">${esc(pl.notes)}</p>`:""}${bAct(pl,q)}${bInfo(q)}${bTL(q)}${bChicks(pl,q)}
     <div class="row" style="margin-top:8px"><button class="btn" onclick="bEdit('${pl.id}')">Wijzigen</button><button class="btn" onclick="bPair('${pl.id}')">Naar combinatie</button></div>
     <div class="row"><button class="btn" onclick="bDone('${pl.id}',${!pl.done})">${pl.done?"Heropenen":"Markeer als afgerond"}</button><button class="btn del" onclick="bDel('${pl.id}')">Verwijderen</button></div></div>`+icsCard(pl.id);
     el.innerHTML=h;return}
