@@ -126,25 +126,17 @@ h3.gh{margin:14px 0 4px;font-size:1rem;color:var(--mut)}
 .cmp tr.lkc td.lb{padding-left:16px;font-weight:500;border-left:3px solid var(--org)}.cmp tr.lkc td:not(.bst){background:var(--bg)}
 .cmp tr.tr2 td{vertical-align:top}.cmp tr.tr2 td.lb{padding-top:8px}.cmp .cmm{display:flex;gap:3px;align-items:center;justify-content:center;min-height:26px}.cmp .cmr{display:flex;gap:4px;justify-content:center;margin-top:1px}.cmp .cmr .vk{font-size:.8em}.cmp .sm{font-size:.68rem;font-weight:400;color:var(--mut);line-height:1.2;margin-top:2px}
 .cmp tr:first-child th{vertical-align:top;position:relative;z-index:6}.cmp tr:first-child th.lb{position:sticky;z-index:7}.cmp.cstk tr:first-child th{box-shadow:0 3px 5px -2px rgba(0,0,0,.3)}
-.fgal .fdr{position:absolute;top:4px;left:4px;z-index:2;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:0 7px;height:24px;line-height:24px;font-size:.95rem;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.fgal .fg.fgo{outline:3px solid var(--org);outline-offset:2px;border-radius:10px}
-.twrap{overflow:auto;border:1px solid var(--bd);border-radius:12px;background:var(--bg);max-height:72vh;-webkit-overflow-scrolling:touch}
-#tsc svg{position:absolute;left:0;top:0;pointer-events:none}#tsc .tdim{opacity:.16}
-.stn{position:absolute;width:56px;cursor:pointer;z-index:2}.tp{width:56px;height:56px;border-radius:50%;overflow:hidden;border:3px solid var(--card);background:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px #999}
-.tp.m{box-shadow:0 0 0 1.5px #3b7cc4}.tp.f{box-shadow:0 0 0 1.5px #c4567a}.tp img{width:100%;height:100%;object-fit:cover;display:block}.tp .sx2{width:60%;height:60%}
-.stl{position:absolute;left:50%;transform:translateX(-50%);top:60px;font-size:10px;line-height:1.15;white-space:nowrap;max-width:66px;overflow:hidden;text-overflow:ellipsis;color:var(--tx)}
-.stn.tsel .tp{box-shadow:0 0 0 3px var(--org)}.stn.tcm .tp{box-shadow:0 0 0 3px var(--bad)}
-.tib{position:absolute;right:-2px;top:-2px;width:13px;height:13px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
-#tin{margin:0 auto}.stn.tg .tp{filter:grayscale(1)}.stn.tg .stl{color:var(--mut)}
+.fgal .fdr{position:absolute;top:4px;left:4px;z-index:2;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:0 8px;height:24px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.fgal .fg.fgo{outline:3px solid var(--org);outline-offset:2px;border-radius:10px}
 .bky{margin:10px 0;border:1px solid var(--bd);border-radius:12px;overflow:hidden}.byr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--bd)}.byr:last-child{border-bottom:0}.byr .dot{width:22px;height:22px;border-radius:50%;flex:none;background:var(--bd);color:#fff;font-size:.8rem;line-height:22px;text-align:center}.byr.cur{background:rgba(217,119,6,.12)}.byr.cur .dot{background:var(--org)}.byr.past .dot{background:var(--both)}.byr.past{opacity:.6}.byr .lbl{flex:1;min-width:0;font-weight:600}.byr .dt{text-align:right;font-weight:700}.byr small{display:block;color:var(--mut);font-size:.75rem;font-weight:400}
 </style>
 </head>
 <body>
 <main>
 <header class="top"><button id="mb" class="btn" onclick="toggleMenu()" aria-label="Menu">☰</button><h1>Fokplanner</h1><span class="mut" id="mt">Fokdieren</span></header>
-<nav id="mn" class="menu hide"><div class="mgr"><button class="tab on" id="t-birds" onclick="tab('birds');toggleMenu(false)">Fokdieren</button><button class="mgx" id="gx1" onclick="mgTog(1)" aria-label="Meer onder Fokdieren">▾</button></div><div id="mg1" class="msub hide"><button class="tab sub" id="t-rens" onclick="tab('rens');toggleMenu(false)">Rennen</button><button class="tab sub" id="t-chicks" onclick="tab('chicks');toggleMenu(false)">Kuikens</button><button class="tab sub" id="t-sel" onclick="tab('sel');toggleMenu(false)">Selectiehulp</button><button class="tab sub" id="t-tree" onclick="tab('tree');toggleMenu(false)">Stamboom</button></div><div class="mgr"><button class="tab" id="t-pairs" onclick="tab('pairs');toggleMenu(false)">Combinaties</button><button class="mgx" id="gx2" onclick="mgTog(2)" aria-label="Meer onder Combinaties">▾</button></div><div id="mg2" class="msub hide"><button class="tab sub" id="t-match" onclick="tab('match');toggleMenu(false)">Beste match</button><button class="tab sub" id="t-cmp" onclick="tab('cmp');toggleMenu(false)">Vergelijken</button></div><button class="tab" id="t-brood" onclick="tab('brood');toggleMenu(false)">Broedkalender</button><button class="tab" id="t-goal" onclick="tab('goal');toggleMenu(false)">Fokdoel</button><button class="tab" id="t-data" onclick="tab('data');toggleMenu(false)">Instellingen</button></nav>
+<nav id="mn" class="menu hide"><div class="mgr"><button class="tab on" id="t-birds" onclick="tab('birds');toggleMenu(false)">Fokdieren</button><button class="mgx" id="gx1" onclick="mgTog(1)" aria-label="Meer onder Fokdieren">▾</button></div><div id="mg1" class="msub hide"><button class="tab sub" id="t-rens" onclick="tab('rens');toggleMenu(false)">Rennen</button><button class="tab sub" id="t-chicks" onclick="tab('chicks');toggleMenu(false)">Kuikens</button><button class="tab sub" id="t-sel" onclick="tab('sel');toggleMenu(false)">Selectiehulp</button></div><div class="mgr"><button class="tab" id="t-pairs" onclick="tab('pairs');toggleMenu(false)">Combinaties</button><button class="mgx" id="gx2" onclick="mgTog(2)" aria-label="Meer onder Combinaties">▾</button></div><div id="mg2" class="msub hide"><button class="tab sub" id="t-match" onclick="tab('match');toggleMenu(false)">Beste match</button><button class="tab sub" id="t-cmp" onclick="tab('cmp');toggleMenu(false)">Vergelijken</button></div><button class="tab" id="t-brood" onclick="tab('brood');toggleMenu(false)">Broedkalender</button><button class="tab" id="t-goal" onclick="tab('goal');toggleMenu(false)">Fokdoel</button><button class="tab" id="t-data" onclick="tab('data');toggleMenu(false)">Instellingen</button></nav>
 <div id="bkbar"></div><div id="rvbar"></div><div id="ckbar"></div><div id="brbar"></div>
 <div id="v-birds"></div>
-<div id="v-chicks" class="hide"></div> <div id="v-sel" class="hide"></div> <div id="v-tree" class="hide"></div> <div id="v-rens" class="hide"></div> <div id="v-pairs" class="hide"></div>
+<div id="v-chicks" class="hide"></div> <div id="v-sel" class="hide"></div> <div id="v-rens" class="hide"></div> <div id="v-pairs" class="hide"></div>
 <div id="v-match" class="hide"></div>
 <div id="v-brood" class="hide"></div>
 <div id="v-cmp" class="hide"></div>
@@ -184,7 +176,7 @@ async function pnAdd(id){const p=pairs.find(x=>x.id===id),t=$("pnt").value.trim(
 async function pnSave(id,nid){const p=pairs.find(x=>x.id===id),t=$("pne").value.trim();if(!p)return;if(nid==="old")p.notes=t;else{const n=(p.log||[]).find(x=>x.id===nid);if(n)n.t=t}if(!t){if(nid==="old")p.notes="";else p.log=p.log.filter(x=>x.id!==nid)}pnE=null;await pnPut(p)}
 function pnDel(id,nid){ask("Weet je zeker dat je deze notitie wilt verwijderen?",async()=>{const p=pairs.find(x=>x.id===id);if(!p)return;if(nid==="old")p.notes="";else p.log=(p.log||[]).filter(x=>x.id!==nid);await pnPut(p)})}
 async function load(){{const ab=await all("birds");birds=ab.filter(b=>!b.kuiken);chicks=ab.filter(b=>b.kuiken)}pairs=await all("pairs");const mt=await all("meta"),g=mt.find(x=>x.id==="goal"),k=mt.find(x=>x.id==="known");goal=g?g.traits:DEF.slice();bad=(g&&g.bad)||[];types=g?(g.types||{...DEFT}):{...DEFT};wt=(g&&g.wt)||{};wtx=(g&&g.wtx)||{};alOff=!!(g&&g.alOff);alg=(g&&g.alg)||{};hv=(g&&g.hv)||{};alBadOff=!!(g&&g.alBadOff);link=(g&&g.link)||{};cats=(g&&g.cats)||{};ts=(g&&g.ts)||75;scope=(g&&g.scope)||{};bonus=(g&&g.bonus)||{};{const rn=mt.find(x=>x.id==="rennen");rens=rn&&rn.list?rn.list:[];const bro=mt.find(x=>x.id==="brood");brood=bro&&bro.plans?bro.plans:[]}{const bm=mt.find(x=>x.id==="bk");bkd=bm?{last:bm.last||0,snooze:bm.snooze||0}:{last:0,snooze:0}}birds.forEach(b=>b.traits=ordT(b.traits));for(const b of birds){const f=b.traits.filter(x=>applies(b,x));if(f.length!==b.traits.length){b.traits=f;await put("birds",b)}}for(const b of birds){if(!b.added&&hasDate(b)){b.added=todayI();await put("birds",b)}}try{if(!localStorage.getItem("fp-mig-stv")){const st=goal.filter(g=>key(g).includes("staartstuurveren")),hn=st.find(g=>scope[key(g)]==="hen"),hh=st.find(g=>scope[key(g)]==="haan"&&key(g).includes("zeven"));if(hn&&hh){if(!hv[key(hn)]){hv[key(hn)]=key(hh);await put("meta",{id:"goal",traits:goal,bad,types,wt,wtx,link,cats,ts,scope,bonus,alOff,alBadOff,alg,hv})}localStorage.setItem("fp-mig-stv","1")}}}catch(e){}known=k?k.traits:[];const hd=mt.find(x=>x.id==="hidden");hidden=hd?hd.traits:[];const vw=mt.find(x=>x.id==="view");vmode=vw?vw.v:"groot";sortB=(vw&&vw.sb)||"naam";sortP=(vw&&vw.sp)||"jaar-nieuw";showGone=!!(vw&&vw.sg);msex=(vw&&vw.sx)||"";renCols=2;{const th=mt.find(x=>x.id==="theme");thm=th?{ac:th.ac,bg:th.bg,card:th.card}:{};applyTheme()}{const sq=mt.find(x=>x.id==="selq");selQ=sq&&sq.q?{haan:+sq.q.haan||0,hen:+sq.q.hen||0}:{haan:1,hen:3};selA=sq&&sq.a?{haan:+sq.a.haan||0,hen:+sq.a.hen||0}:{haan:0,hen:0};selW=sq&&sq.w?{haan:+sq.w.haan||0,hen:+sq.w.hen||0}:{haan:0,hen:0};selCk=!(sq&&sq.c===0);selCb=!(sq&&sq.b===0)}const rf=mt.find(x=>x.id==="ref");ref=rf?{haan:rf.haan||[],hen:rf.hen||[]}:{haan:[],hen:[]};birds.sort((a,b)=>a.name.localeCompare(b.name));pairs.sort((a,b)=>b.updated-a.updated)}
-function show(v){if(db){bkBar();rvBar();brBar();ckBar()}$("mt").textContent={birds:"Fokdieren",rens:"Rennen",chicks:"Kuikens",sel:"Selectiehulp",tree:"Stamboom",pairs:"Combinaties",match:"Beste match",cmp:"Vergelijken",brood:"Broedkalender",goal:"Fokdoel",data:"Instellingen"}[v];if(v!=="birds")pv=null;if(v!=="pairs")pvp=null;["birds","rens","chicks","sel","tree","pairs","match","cmp","brood","goal","data"].forEach(x=>{$("v-"+x).classList.toggle("hide",x!==v);$("t-"+x).classList.toggle("on",x===v)});({birds:rBirds,rens:rRens,chicks:rChicks,sel:rSel,tree:rTree,pairs:rPairs,match:rMatch,cmp:rCmp,brood:rBrood,goal:rGoal,data:rData})[v]()}
+function show(v){if(db){bkBar();rvBar();brBar();ckBar()}$("mt").textContent={birds:"Fokdieren",rens:"Rennen",chicks:"Kuikens",sel:"Selectiehulp",pairs:"Combinaties",match:"Beste match",cmp:"Vergelijken",brood:"Broedkalender",goal:"Fokdoel",data:"Instellingen"}[v];if(v!=="birds")pv=null;if(v!=="pairs")pvp=null;if(v!=="chicks")ckV=null;["birds","rens","chicks","sel","pairs","match","cmp","brood","goal","data"].forEach(x=>{$("v-"+x).classList.toggle("hide",x!==v);$("t-"+x).classList.toggle("on",x===v)});({birds:rBirds,rens:rRens,chicks:rChicks,sel:rSel,pairs:rPairs,match:rMatch,cmp:rCmp,brood:rBrood,goal:rGoal,data:rData})[v]()}
 const bird=id=>birds.find(b=>b.id===id);
 /* ---------- Kippen ---------- */
 function newBird(){bk=null;bd={id:uid(),name:"",sex:"haan",photo:"",traits:[],notes:"",str:{},pair:""};rBirds()}
@@ -377,7 +369,7 @@ function rPed(){
   const p=pairs.find(x=>x.id===b.pair);
   const tile=x=>`<div class="kid" onclick="openBird('${x.id}',{t:'bird',id:'${pv}'})">${th2(x,72)}<span>${esc(x.name)}</span></div>`;
   const kids=birds.filter(k=>{const q=pairs.find(z=>z.id===k.pair);return q&&(q.rooster===pv||q.hen===pv)});
-  $("v-birds").innerHTML=`<div class="tb"><button class="btn pri" onclick="backBird()" aria-label="Terug" title="Terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="sp"></span><button class="btn" onclick="treeFor('${b.id}')">Stamboom</button><button class="btn" onclick="editBird('${b.id}')" aria-label="Bewerken" title="Bewerken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="btn del" onclick="delBird('${b.id}')" aria-label="Verwijderen" title="Verwijderen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div><div class="card"><div style="max-width:420px">${galHtml(b)}</div>
+  $("v-birds").innerHTML=`<div class="tb"><button class="btn pri" onclick="backBird()" aria-label="Terug" title="Terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="sp"></span><button class="btn" onclick="editBird('${b.id}')" aria-label="Bewerken" title="Bewerken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="btn del" onclick="delBird('${b.id}')" aria-label="Verwijderen" title="Verwijderen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div><div class="card"><div style="max-width:420px">${galHtml(b)}</div>
   ${(ref[b.sex]||[]).length?`<button class="btn" style="margin-top:8px;font-size:.85rem" onclick="refCmp('${b.id}')">Vergelijk met ideaalbeeld</button>`:""}
   <h2>${sxi(b.sex)} ${esc(b.name)}</h2>${renOf(b.id)?`<p style="margin:0 0 4px"><span class="tag" style="margin:0;cursor:pointer" onclick="openRen('${renOf(b.id).id}')">🏠 ${esc(renOf(b.id).name)}</span></p>`:""}${b.nofok?`<p style="margin:0 0 4px"><span class="tag" style="margin:0;border-color:var(--gry);color:var(--gry)">Uitgesloten van fokkerij</span></p>`:""}${nbx(b)||useN(b.id)?`<p style="margin:0 0 4px">${b.nieuw?`<span class="tag" style="margin:0">Nieuw bloed</span> `:nbKid(b)?`<span class="tag" style="margin:0">${(()=>{const[f,m]=parOf(b);return f&&f.nieuw&&m&&m.nieuw?"Vader en moeder: nieuw bloed":f&&f.nieuw?"Vader: nieuw bloed":"Moeder: nieuw bloed"})()}</span> `:""}${useN(b.id)?`<span class="mut" style="font-size:.85rem">${useN(b.id)}× eerder ingezet</span>`:""}</p>`:""}
   ${b.born?`<p class="mut" style="margin:0">Geboren: ${hasDate(b)?esc(dateNl(b))+(b.gone?"":" · "+esc(ageTxt(b))):esc(yr(b))}</p>`:""}${rvAt(b)&&!b.gone?`<p class="mut" style="margin:0">Opnieuw beoordelen op ${rvAt(b).m} maanden: ${esc(new Date(rvAt(b).d+"T12:00:00").toLocaleDateString("nl-NL",{day:"numeric",month:"long",year:"numeric"}))}</p>`:""}${b.gone?`<p style="margin:4px 0">${goneTag(b,true)}</p>`:""}
@@ -394,7 +386,7 @@ const mk=v=>v===1?`<span class="vk gy">${CK1}</span>`:v===2?`<span class="vk gn"
 const mkTok=v=>"{c"+v+"}";
 const fmk=t=>t.replace(/\{c1\}/g,`<span class="vk gy">${CK1}</span>`).replace(/\{c2\}/g,`<span class="vk gn">${CK1}</span>`).replace(/\{cd\}/g,`<span class="vk gy">${CAR}</span>`).replace(/\{c3\}/g,`<span class="vk gn">${CK2}</span>`).replace(/\{a1\}/g,`<span class="vk gn" title="Aanleg via familie, telt 1×">${CK2}<small>♂</small></span>`).replace(/\{a5\}/g,`<span class="vk gy" title="Aanleg via familie, telt half">${CK1}<small>♂</small></span>`);
 function mgTog(n,v){const e=$("mg"+n),o=v===undefined?e.classList.contains("hide"):v;e.classList.toggle("hide",!o);$("gx"+n).classList.toggle("op",o)}
-function toggleMenu(o){const m=$("mn"),h=m.classList.contains("hide");m.classList.toggle("hide",o===undefined?!h:!o);if(!m.classList.contains("hide")){if(["rens","chicks","sel","tree"].some(x=>$("t-"+x).classList.contains("on")))mgTog(1,true);if(["match","cmp"].some(x=>$("t-"+x).classList.contains("on")))mgTog(2,true)}}
+function toggleMenu(o){const m=$("mn"),h=m.classList.contains("hide");m.classList.toggle("hide",o===undefined?!h:!o);if(!m.classList.contains("hide")){if(["rens","chicks","sel"].some(x=>$("t-"+x).classList.contains("on")))mgTog(1,true);if(["match","cmp"].some(x=>$("t-"+x).classList.contains("on")))mgTog(2,true)}}
 const seg=(opts,cur,fn)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${v===cur?"on":""}" onclick="${fn}('${v}')">${l}</button>`).join("")}</div>`;
 let fOpen=false,ftOpen=null;const icF='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>';const icL='<svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><rect x="3" y="3" width="14" height="14" rx="2"/></svg>';
 const icS='<svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><rect x="2" y="2" width="7" height="7" rx="1"/><rect x="11" y="2" width="7" height="7" rx="1"/><rect x="2" y="11" width="7" height="7" rx="1"/><rect x="11" y="11" width="7" height="7" rx="1"/></svg>';
@@ -522,8 +514,6 @@ const grpHtml=(list,yf,render,wrap)=>{wrap=wrap||(x=>x);const out=[];let cur=nul
 let ageOld=false;
 const ageKey=b=>{const x=b.born||"";if(/^\d{4}-\d\d-\d\d$/.test(x))return x;if(/^\d{4}/.test(x))return x.slice(0,4)+"-07-01";return null};
 const byAge=(a,b)=>{const x=ageKey(a),y=ageKey(b);if(x===null&&y===null)return (a.name||"").localeCompare(b.name||"","nl",{numeric:true})||(a.nr||0)-(b.nr||0);if(x===null)return 1;if(y===null)return -1;const c=x.localeCompare(y);return (ageOld?c:-c)||(a.name||"").localeCompare(b.name||"","nl",{numeric:true})||(a.nr||0)-(b.nr||0)};
-const ageBtn=()=>`<button class="ic" style="font-size:.78rem;white-space:nowrap" onclick="ageToggle()" title="Sorteren op leeftijd" aria-label="Sorteren op leeftijd">${ageOld?"↑ Oudste eerst":"↓ Jongste eerst"}</button>`;
-function ageToggle(){ageOld=!ageOld;saveView();show(curTab)}
 function sortBirds(l){return l.slice().sort(byAge)}
 const potOf=p=>{const r=bird(p.rooster),h=bird(p.hen);return r&&h?potency(r,h).pct:-1};
 function sortPairs(l){return l.slice().sort((a,b)=>pairYear(b)-pairYear(a)||byName(a,b))}
@@ -798,10 +788,11 @@ function galHtml(b){const a=galAll(b);if(!a.length)return `<div class="ph">${sxi
 function galScr(){const c=$("gc");if(!c)return;galFit();const i=Math.round(c.scrollLeft/c.clientWidth),n=c.children.length;const t=$("gct");if(t)t.textContent=(i+1)+"/"+n;document.querySelectorAll("#gth img").forEach((im,k)=>im.classList.toggle("on",k===i))}
 function galFit(){const c=$("gc");if(!c||!c.clientWidth)return;const im=c.children[Math.round(c.scrollLeft/c.clientWidth)];if(im&&im.offsetHeight)c.style.height=im.offsetHeight+"px"}addEventListener("resize",()=>galFit());
 function galGo(i){const c=$("gc");if(c)c.scrollTo({left:c.clientWidth*i,behavior:"smooth"})}
-function galOpen(id,i){const b=bird(id);if(!b)return;const a=galAll(b),o=document.createElement("div");o.className="ov";o.onclick=()=>o.remove();o.innerHTML=`<div class="lbc">${a.map(s=>`<img src="${s}" alt="">`).join("")}</div><button class="lbx" aria-label="Sluiten">✕</button>`;document.body.appendChild(o);const c=o.firstChild;c.scrollLeft=i*c.clientWidth}
-const photoImg=()=>{const a=galAll(bd);return `<div class="fgal">${a.map((s,i)=>`<div class="fg"><img src="${s}" alt="" onclick="phEdit(${i})">${a.length>1?`<span class="fdr" onpointerdown="phDrag(event,${i})" title="Sleep om de volgorde te wijzigen" aria-label="Sleep om te verplaatsen">⠿</span>`:""}<button type="button" class="btn del fx" onclick="phDel(${i})" aria-label="Verwijder foto">✕</button>${i?`<button type="button" class="btn fm" onclick="phMain(${i})">Maak hoofdfoto</button>`:'<div class="fh">Hoofdfoto</div>'}</div>`).join("")}</div>${a.length?'<div class="mut" style="font-size:.8rem;margin-bottom:10px">Tik op een foto om bij te snijden.${a.length>1?" Sleep ⠿ om de volgorde te wijzigen.":""}</div>':""}`};
+function galOpen(id,i){const b=bird(id)||chicks.find(x=>x.id===id);if(!b)return;const a=galAll(b),o=document.createElement("div");o.className="ov";o.onclick=()=>o.remove();o.innerHTML=`<div class="lbc">${a.map(s=>`<img src="${s}" alt="">`).join("")}</div><button class="lbx" aria-label="Sluiten">✕</button>`;document.body.appendChild(o);const c=o.firstChild;c.scrollLeft=i*c.clientWidth}
+const photoImg=()=>{const a=galAll(bd);return `<div class="fgal">${a.map((s,i)=>`<div class="fg"><img src="${s}" alt="" onclick="phEdit(${i})">${a.length>1?`<span class="fdr" onpointerdown="phDrag(event,${i})" title="Sleep om de volgorde te wijzigen" aria-label="Sleep om te verplaatsen">${GRIP}</span>`:""}<button type="button" class="btn del fx" onclick="phDel(${i})" aria-label="Verwijder foto">✕</button>${i?`<button type="button" class="btn fm" onclick="phMain(${i})">Maak hoofdfoto</button>`:'<div class="fh">Hoofdfoto</div>'}</div>`).join("")}</div>${a.length?'<div class="mut" style="font-size:.8rem;margin-bottom:10px">Tik op een foto om bij te snijden.${a.length>1?" Sleep het greepje linksboven op een foto om de volgorde te wijzigen.":""}</div>':""}`};
 async function phEdit(i){const a=galAll(bd),ph=await cropPhoto(a[i]);if(ph){a[i]=ph;galSet(a);$("bp").innerHTML=photoImg()}}
-function phDrag(e,i){e.preventDefault();e.stopPropagation();
+const GRIP='<svg viewBox="0 0 12 16" width="10" height="14" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.4"/><circle cx="9" cy="3" r="1.4"/><circle cx="3" cy="8" r="1.4"/><circle cx="9" cy="8" r="1.4"/><circle cx="3" cy="13" r="1.4"/><circle cx="9" cy="13" r="1.4"/></svg>';
+function phDrag(e,i,k){e.preventDefault();e.stopPropagation();
   const h=e.currentTarget,t=h.closest(".fg"),g=t.parentElement,tiles=[...g.children],sx=e.clientX,sy=e.clientY;let over=null;
   t.style.zIndex=20;t.style.opacity=".85";t.style.boxShadow="0 6px 18px rgba(0,0,0,.35)";t.style.transition="none";
   try{h.setPointerCapture(e.pointerId)}catch(_){}
@@ -810,8 +801,8 @@ function phDrag(e,i){e.preventDefault();e.stopPropagation();
     if(o!==over){if(over)over.classList.remove("fgo");over=o;if(over)over.classList.add("fgo")}};
   const up=()=>{h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up);h.removeEventListener("pointercancel",up);
     const to=over?tiles.indexOf(over):-1;
-    if(to>=0&&to!==i){const a=galAll(bd),[x]=a.splice(i,1);a.splice(to,0,x);galSet(a)}
-    $("bp").innerHTML=photoImg()};
+    if(to>=0&&to!==i){if(k==="c"){ckKeep();const a=[ck.photo,...(ck.photos||[])].filter(Boolean),[x]=a.splice(i,1);a.splice(to,0,x);ck.photo=a[0]||"";ck.photos=a.slice(1)}else{const a=galAll(bd),[x]=a.splice(i,1);a.splice(to,0,x);galSet(a)}}
+    if(k==="c")ckSY(rChicks);else $("bp").innerHTML=photoImg()};
   h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up)}
 function phDel(i){const a=galAll(bd);a.splice(i,1);galSet(a);$("bp").innerHTML=photoImg()}
 function phMain(i){const a=galAll(bd),[x]=a.splice(i,1);a.unshift(x);galSet(a);$("bp").innerHTML=photoImg()}
@@ -986,13 +977,14 @@ function rChicks(){const el=$("v-chicks");
     <label>Aantal kuikens</label><input id="can" type="number" inputmode="numeric" min="1" max="50" value="${ckAdd.n||1}">
     <p class="mut" style="font-size:.85rem">Foto’s, ringnummer en geslacht kun je later per kuiken toevoegen.</p></div>
     <button class="fab fabs" onclick="ckAddSave()" aria-label="Opslaan" title="Opslaan">${ICK}</button>`;return}
+  if(!ck&&ckV){const c=chicks.find(x=>x.id===ckV);if(c){el.innerHTML=ckViewHtml(c);return}ckV=null}
   if(ck){const ph=[ck.photo,...(ck.photos||[])].filter(Boolean);
     el.innerHTML=`<div class="card"><div class="tb"><button class="btn" onclick="ckBack()" aria-label="Terug" title="Terug (zonder opslaan)">${ICB}</button><h2 style="margin:0;flex:1;min-width:0">${esc(ckName(ck))}</h2></div>
     <label>Ringnummer of naam <span class="mut" style="font-weight:400">(optioneel)</span></label><input id="ckn" value="${esc(ck.name||"")}" placeholder="${esc(ckName(ck))}">
     <label>Geslacht</label>${seg([["","Nog onbekend"],["haan","Haan"],["hen","Hen"]],ck.sex||"","ckSex")}
     <label>Combinatie</label>${ppBox("ckp",ck.pair)}
     <label>Geboortedatum</label>${dateIn(ck.born||"","","ckb")}${ck.plan&&brood.find(x=>x.id===ck.plan)?`<p style="margin:6px 0 0"><button class="btn" onclick="bOpen('${ck.plan}')">Bekijk broedplan</button></p>`:""}
-    <label>Foto’s <span class="mut" style="font-weight:400">(optioneel)</span></label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px">${ph.map((u,i)=>`<div style="position:relative"><img src="${u}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block"><button class="btn" style="position:absolute;top:4px;right:4px;padding:1px 8px" onclick="ckPhDel(${i})" aria-label="Verwijder foto">✕</button></div>`).join("")}</div>
+    <label>Foto’s <span class="mut" style="font-weight:400">(optioneel)</span></label><div class="fgal">${ph.map((u,i)=>`<div class="fg"><img src="${u}" alt="">${ph.length>1?`<span class="fdr" onpointerdown="phDrag(event,${i},'c')" title="Sleep om de volgorde te wijzigen" aria-label="Sleep om te verplaatsen">${GRIP}</span>`:""}<button class="btn fx" onclick="ckPhDel(${i})" aria-label="Verwijder foto">✕</button></div>`).join("")}</div>${ph.length>1?'<div class="mut" style="font-size:.8rem;margin-bottom:8px">Sleep het greepje linksboven op een foto om de volgorde te wijzigen. De eerste foto is de hoofdfoto.</div>':""}
     <label class="btn fl" style="display:block;text-align:center">+ Foto toevoegen<input type="file" accept="image/*" multiple hidden onchange="ckPhAdd(this)"></label>
     ${renOf(ck.id)?`<p style="margin:10px 0 0"><span class="tag" style="margin:0;cursor:pointer" onclick="openRen('${renOf(ck.id).id}')">🏠 ${esc(renOf(ck.id).name)}</span></p>`:""}<details class="fd" open><summary>Raskenmerken</summary>${ckTraitsHtml()}</details><label>Notities</label><textarea id="cko" rows="2">${esc(ck.notes||"")}</textarea>
     <div class="row" style="margin-top:14px"><button class="btn pri" onclick="ckPromote()">Naar fokdieren</button><button class="btn del" onclick="ckDel()">Verwijderen</button></div>
@@ -1023,7 +1015,7 @@ function ckTraitsHtml(){
   const cb=a=>a.length?`<div class="sl">${a.map(row).join("")}</div>`:"",gh=t=>`<div class="mut" style="font-size:.8rem;margin-top:6px">${t}</div>`;
   const ty=goal.filter(g=>catOf(g)==="type"&&ap(g)),ex=goal.filter(g=>catOf(g)==="extra"&&ap(g)),bb=bad.filter(ap);
   return `<div class="mut" style="font-size:.85rem">Tik op wat je bij dit kuiken ziet. Kies daaronder de sterkte. De selectiehulp gebruikt dit voor je advies.</div>${!ck.sex&&Object.keys(scope).length?'<div class="mut" style="font-size:.8rem;margin-top:4px">Kies eerst het geslacht om ook de kenmerken te zien die alleen voor hanen of hennen gelden.</div>':""}<div style="margin:8px 0">${ex.length?gh("Typekenmerken")+cb(ty)+gh("Extra’s")+cb(ex):cb(ty)}${bb.length?`<label>Ongewenste kenmerken</label>${cb(bb)}`:""}</div>${!ck.traits.length&&!ck.rated?'<button class="btn" style="width:100%" onclick="ckNone()">Beoordeeld: geen van deze kenmerken</button>':ck.rated?'<div class="mut" style="font-size:.8rem">✓ Beoordeeld</div>':""}`}
-function selOpenC(id){ckFrom(id);ckRet="sel"}
+function selOpenC(id){show("chicks");ckEdit(id);ckRet="sel"}
 async function selSave(){await put("meta",{id:"selq",q:selQ,a:selA,w:selW,c:selCk?1:0,b:selCb?1:0})}
 async function selSetW(sx,d){const n=chicks.filter(c=>(c.sex||"")===sx).length;selW[sx]=Math.max(0,Math.min(n,(selW[sx]||0)+d));await selSave();rSel()}
 async function selSetCb(v){selCb=v==="1";await selSave();rSel()}
@@ -1162,106 +1154,29 @@ function rSel(){
     BK.forEach(([id,t,col])=>{const l=g.filter(x=>x.cls===id);if(!l.length)return;h+=`<h3 class="shh" style="color:${col}">${t} (${l.length})</h3>`+l.map(card).join("")})});
   h+=`<details class="fd"><summary>Hoe komt dit advies tot stand?</summary><div class="mut" style="font-size:.85rem"><p>Elk kuiken krijgt een score voor je fokdoel, op basis van de kenmerken die je hebt ingevuld, net als bij je fokdieren. Pluspunten tellen ook mee.</p><p>Daarna kiest de app per geslacht de beste kuikens, één voor één. Een kuiken wint punten als het iets heeft wat je fokdieren en de al gekozen kuikens nog niet hebben, of sterker hebben. Een tweede kuiken met dezelfde kenmerken is dus minder waard.</p><p>Het aantal dat je weg wilt doen bepaalt hoeveel kuikens bij weg doen staan: de kuikens die je het minst mist. De kuikens net daarboven staan bij twijfel.</p><p>Bij elk kuiken staat de beste partner uit je bestaande fokdieren, met de potentie van die combinatie en een waarschuwing bij inteelt.</p><p>Alle kenmerken uit je fokdoel moeten in je hele toom aanwezig blijven, fokdieren en kuikens samen. Een dier of kuiken dat als enige een kenmerk heeft, wordt dus beschermd. Hebben de andere dieren een kenmerk maar matig, dan is een dier dat het heel sterk heeft extra waardevol.</p><p>Het is een hulpmiddel. Let ook zelf op gezondheid, bouw en karakter.</p></div></details>`;
   el.innerHTML=h}
-/* ---------- Stamboom ---------- */
-let treeSel=null,treeZ=0,treeOpt={gone:true,ck:true,loose:false},treeG=null;
-const TR={R:28,DX:70,GAP:28,RH:128,PX:34,PY:30};
-const TCOL=["#7a4a2b","#2f7fb8","#b8572f","#4c9a4c","#8e5bb5","#b8932b","#c2487a","#3d9a96"];
-function treeBuild(){
-  const all=new Map();birds.forEach(b=>all.set(b.id,{o:b,id:b.id,ck:false}));chicks.forEach(c=>all.set(c.id,{o:c,id:c.id,ck:true}));
-  const par=id=>{const n=all.get(id),p=n&&n.o.pair?pairs.find(x=>x.id===n.o.pair):null;return p?[p.rooster,p.hen].filter(x=>x&&all.has(x)):[]};
-  const S=new Set();all.forEach(n=>{if((treeOpt.gone||!n.o.gone)&&(treeOpt.ck||!n.ck))S.add(n.id)});
-  const addUp=id=>par(id).forEach(p=>{if(!S.has(p)){S.add(p);addUp(p)}});[...S].forEach(addUp);
-  const kids=new Map();S.forEach(id=>kids.set(id,[]));S.forEach(id=>par(id).forEach(p=>{if(S.has(p))kids.get(p).push(id)}));
-  const mates=[];pairs.forEach(p=>{if(S.has(p.rooster)&&S.has(p.hen)&&(!p.plan||kids.get(p.rooster).some(k=>all.get(k).o.pair===p.id)))mates.push([p.rooster,p.hen,p.id])});
-  if(!treeOpt.loose)[...S].forEach(id=>{if(!par(id).some(p=>S.has(p))&&!kids.get(id).length&&!mates.some(m=>m[0]===id||m[1]===id))S.delete(id)});
-  const P=id=>par(id).filter(p=>S.has(p)),ids=[...S];
-  if(!ids.length)return{ids};
-  const lv={};ids.forEach(id=>lv[id]=0);
-  for(let it=0;it<80;it++){let ch=false;
-    ids.forEach(id=>{const ps=P(id);if(ps.length){const v=Math.max(...ps.map(p=>lv[p]))+1;if(v>lv[id]){lv[id]=v;ch=true}}});
-    mates.forEach(([a,b])=>{const m=Math.max(lv[a],lv[b]);if(lv[a]!==m){lv[a]=m;ch=true}if(lv[b]!==m){lv[b]=m;ch=true}});
-    if(!ch)break}
-  const uf={};ids.forEach(id=>uf[id]=id);const f=x=>uf[x]===x?x:(uf[x]=f(uf[x]));mates.forEach(([a,b])=>{if(lv[a]===lv[b])uf[f(a)]=f(b)});
-  const gm={};ids.forEach(id=>{const r=f(id);(gm[r]=gm[r]||[]).push(id)});
-  const chain=g=>{if(g.length<2)return g;const adj={};g.forEach(i=>adj[i]=[]);mates.forEach(([a,b])=>{if(adj[a]&&adj[b]){adj[a].push(b);adj[b].push(a)}});
-    const st=g.slice().sort((x,y)=>adj[x].length-adj[y].length)[0],seen=new Set(),out=[];const dfs=x=>{seen.add(x);out.push(x);adj[x].forEach(y=>{if(!seen.has(y))dfs(y)})};dfs(st);g.forEach(i=>{if(!seen.has(i))dfs(i)});
-    if(out.length===2&&all.get(out[0]).o.sex==="hen")out.reverse();return out};
-  const maxL=Math.max(...ids.map(id=>lv[id])),rows=Array.from({length:maxL+1},()=>[]);
-  Object.values(gm).forEach(g=>{const o=chain(g);rows[lv[o[0]]].push({ids:o,w:(o.length-1)*TR.DX+2*TR.R,cx:0})});
-  const X={},setX=(g,cx)=>{g.cx=cx;g.ids.forEach((id,i)=>X[id]=cx+(i-(g.ids.length-1)/2)*TR.DX)};
-  rows.forEach(row=>{let x=0;row.forEach(g=>{setX(g,x+g.w/2);x+=g.w+TR.GAP})});
-  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-  const desP=g=>{const v=[];g.ids.forEach(id=>{const ps=P(id);if(ps.length)v.push(avg(ps.map(p=>X[p])))});return v.length?avg(v):null};
-  const desK=g=>{const v=[];g.ids.forEach(id=>{const ks=kids.get(id);if(ks.length)v.push(avg(ks.map(k=>X[k])))});return v.length?avg(v):null};
-  const relax=(row,fn)=>{if(!row.length)return;const des=row.map(g=>{const d=fn(g);return d===null?g.cx:d});
-    const ix=row.map((_,i)=>i).sort((a,b)=>des[a]-des[b]||a-b),rg=ix.map(i=>row[i]),dd=ix.map(i=>des[i]),n=rg.length,p1=[],p2=[];
-    for(let i=0;i<n;i++){p1[i]=i?Math.max(dd[i],p1[i-1]+(rg[i-1].w+rg[i].w)/2+TR.GAP):dd[i]}
-    for(let i=n-1;i>=0;i--){p2[i]=i<n-1?Math.min(dd[i],p2[i+1]-(rg[i+1].w+rg[i].w)/2-TR.GAP):dd[i]}
-    row.splice(0,n,...rg);rg.forEach((g,i)=>setX(g,(p1[i]+p2[i])/2))};
-  for(let k=0;k<4;k++){for(let l=1;l<=maxL;l++)relax(rows[l],desP);for(let l=maxL-1;l>=0;l--)relax(rows[l],desK)}
-  for(let l=1;l<=maxL;l++)relax(rows[l],desP);
-  const mn=Math.min(...ids.map(id=>X[id]))-TR.R;ids.forEach(id=>X[id]+=TR.PX-mn);
-  const Y={};ids.forEach(id=>Y[id]=TR.PY+TR.R+lv[id]*TR.RH);
-  const W=Math.max(...ids.map(id=>X[id]))+TR.R+TR.PX,H=TR.PY+2*TR.R+maxL*TR.RH+34;
-  kinM={};const inb={};ids.forEach(id=>{inb[id]=inbF(all.get(id).o)});
-  return{ids,all,X,Y,W,H,P,kids,mates,inb,lv}}
-function treeSvg(g){
-  let o=`<svg width="${g.W}" height="${g.H}" viewBox="0 0 ${g.W} ${g.H}" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-linejoin="round">`;
-  pairs.forEach((p,pi)=>{const ps=[p.rooster,p.hen].filter(x=>g.X[x]!==undefined),ks=g.ids.filter(id=>g.all.get(id).o.pair===p.id);
-    if(!ps.length||(!ks.length&&ps.length<2))return;if(ps.length<2&&!ks.length)return;
-    const col=TCOL[pi%TCOL.length],a=ps[0],b=ps[1];let mx,my;
-    if(ps.length===2){const y=g.Y[a];o+=`<line data-cp="${a},${b}" x1="${g.X[a]}" y1="${y}" x2="${g.X[b]}" y2="${y}" stroke="${col}" stroke-width="2"/>`;mx=(g.X[a]+g.X[b])/2;my=y}
-    else{mx=g.X[a];my=g.Y[a]+TR.R+16}
-    ks.forEach(k=>{const by=g.Y[k]-TR.R-14-(pi%3)*6,kx=g.X[k];o+=`<path data-lk="${k},${ps.join(",")}" d="M${mx} ${my} V${by} H${kx} V${g.Y[k]-TR.R}" stroke="${col}" stroke-width="1.8"/>`})});
-  return o+"</svg>"}
-function treeNodes(g){return g.ids.map(id=>{const n=g.all.get(id),b=n.o,nm=n.ck?ckName(b):b.name;
-  return `<div class="stn${b.gone?" tg":""}" data-id="${id}" style="left:${g.X[id]-TR.R}px;top:${g.Y[id]-TR.R}px" onclick="treeTap('${id}',event)"><div class="tp ${b.sex==="haan"?"m":"f"}">${b.photo?`<img src="${b.photo}" alt="">`:sxi(b.sex)}</div><div class="stl">${esc(nm||"")}</div>${g.inb[id]>1e-4?`<i class="tib" title="Ingeteeld ${Math.round(g.inb[id]*1000)/10}%"></i>`:""}</div>`}).join("")}
-function treeFor(id){treeSel=id;treeZ=0;tab("tree")}
-function treeSet(k,v){treeOpt[k]=v;treeSel=null;rTree()}
-function treeSetZ(z){const w=$("twrap"),old=treeZ;z=Math.max(.2,Math.min(2.2,z));if(!w||!treeG||!treeG.W)return;treeZ=z;
-  const cx=w.scrollLeft+w.clientWidth/2,cy=w.scrollTop+w.clientHeight/2;
-  $("tin").style.width=treeG.W*z+"px";$("tin").style.height=treeG.H*z+"px";$("tsc").style.transform=`scale(${z})`;
-  if(old){w.scrollLeft=cx*z/old-w.clientWidth/2;w.scrollTop=cy*z/old-w.clientHeight/2}}
-function treeZoom(f){treeSetZ((treeZ||1)*f)}
-function treeFit(){treeZ=0;treeSel=null;rTree()}
-function treeTap(id,e){e.stopPropagation();treeSel=treeSel===id?null:id;treeHi();treeInfo()}
-function treeOpen(id){const n=treeG.all.get(id);if(n&&n.ck){ckRet="tree";ckFrom(id);ckRet="tree"}else openBird(id)}
-function treeSets(){const g=treeG,id=treeSel;if(!id||!g||g.X[id]===undefined)return null;
-  const anc=new Set(),desc=new Set(),up=x=>g.P(x).forEach(p=>{if(!anc.has(p)){anc.add(p);up(p)}}),dn=x=>g.kids.get(x).forEach(k=>{if(!desc.has(k)){desc.add(k);dn(k)}});up(id);dn(id);
-  let com=new Set();const ps=g.P(id);if(ps.length===2){const A=new Set([ps[0]]),B=new Set([ps[1]]),ua=(x,S)=>g.P(x).forEach(p=>{if(!S.has(p)){S.add(p);ua(p,S)}});ua(ps[0],A);ua(ps[1],B);com=new Set([...A].filter(x=>B.has(x)))}
-  return{anc,desc,com,H:new Set([id,...anc,...desc])}}
-function treeHi(){const r=$("tsc");if(!r)return;const S=treeSets(),H=S?S.H:null;
-  r.querySelectorAll("[data-id]").forEach(e=>{const id=e.dataset.id;e.classList.toggle("tdim",!!H&&!H.has(id));e.classList.toggle("tsel",id===treeSel);e.classList.toggle("tcm",!!S&&S.com.has(id))});
-  r.querySelectorAll("[data-lk]").forEach(e=>{const[c,...ps]=e.dataset.lk.split(",");e.classList.toggle("tdim",!!H&&!(H.has(c)&&ps.some(p=>H.has(p))))});
-  r.querySelectorAll("[data-cp]").forEach(e=>{const ps=e.dataset.cp.split(",");e.classList.toggle("tdim",!!H&&!ps.some(p=>H.has(p)))})}
-function treeInfo(){const el=$("tinfo");if(!el)return;const g=treeG,id=treeSel;
-  if(!id||g.X[id]===undefined){el.innerHTML='<div class="mut" style="font-size:.85rem;margin:6px 0">Tik op een dier om zijn voorouders en nakomelingen te zien.</div>';return}
-  const n=g.all.get(id),b=n.o,S=treeSets(),inb=Math.round(g.inb[id]*1000)/10,col=inb>=6.25?"var(--bad)":inb>0?"var(--org)":"var(--both)",nm=n.ck?ckName(b):b.name;
-  const names=[...S.com].map(x=>{const q=g.all.get(x);return esc(q.ck?ckName(q.o):q.o.name)});
-  el.innerHTML=`<div class="card" style="margin:6px 0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="flex:1;min-width:0">${esc(nm)}</b><button class="btn" onclick="treeOpen('${id}')">Open dier</button></div>
-   <div style="font-size:.88rem;margin-top:4px">Inteelt: <b style="color:${col}">${inb}%</b>${g.P(id).length<2?' <span class="mut">(ouders niet allebei bekend)</span>':""}</div>
-   <div class="mut" style="font-size:.82rem;margin-top:2px">${S.anc.size} voorouder${S.anc.size===1?"":"s"} · ${S.desc.size} nakomeling${S.desc.size===1?"":"en"}${names.length?`</div><div style="font-size:.85rem;margin-top:4px;color:var(--bad)">Komt aan beide kanten voor: ${names.join(", ")}`:""}</div></div>`}
-function rTree(){
-  const el=$("v-tree");treeG=treeBuild();const g=treeG;
-  const opt=(k,t)=>`<label class="chk" style="font-size:.9rem;margin:2px 0"><input type="checkbox" ${treeOpt[k]?"checked":""} onchange="treeSet('${k}',this.checked)">${t}</label>`;
-  const hd='<div class="hrow"><h2>Stamboom</h2></div>';
-  const tools=`<div class="card" style="margin:0 0 8px">${opt("gone","Ook dieren die niet meer aanwezig zijn")}${opt("ck","Ook kuikens")}${opt("loose","Ook losse dieren zonder familie")}</div>`;
-  if(!g.ids.length){el.innerHTML=hd+tools+'<p class="mut">Er is nog geen stamboom om te tonen. Kies bij een dier of kuiken de combinatie waar het uit komt, dan verschijnt het hier.</p>';return}
-  if(!treeZ)treeZ=Math.max(.35,Math.min(1,((el.clientWidth||380)-24)/g.W));
-  const z=treeZ;
-  el.innerHTML=hd+tools+`<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><button class="btn" onclick="treeZoom(.8)" aria-label="Uitzoomen">−</button><button class="btn" onclick="treeZoom(1.25)" aria-label="Inzoomen">+</button><button class="btn" onclick="treeFit()">Passend</button><span class="mut" style="font-size:.78rem;flex:1;text-align:right">Rood bolletje = ingeteeld · grijs = niet meer aanwezig</span></div><div id="tinfo"></div>
-   <div class="twrap" id="twrap"><div id="tin" style="width:${g.W*z}px;height:${g.H*z}px"><div id="tsc" style="width:${g.W}px;height:${g.H}px;transform:scale(${z});transform-origin:0 0;position:relative" onclick="treeSel=null;treeHi();treeInfo()">${treeSvg(g)}${treeNodes(g)}</div></div></div>
-   <p class="mut" style="font-size:.78rem">Bovenaan de oudste dieren, onderaan de nakomelingen. Een lijn loopt van de combinatie naar de kuikens. Bij een geselecteerd dier krijgen dieren die aan beide kanten van zijn stamboom voorkomen een rode rand.</p>`;
-  const w=$("twrap");let pd=0,pz=1;const dist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-  w.addEventListener("touchstart",e=>{if(e.touches.length===2){pd=dist(e);pz=treeZ}},{passive:true});
-  w.addEventListener("touchmove",e=>{if(e.touches.length===2&&pd){e.preventDefault();treeSetZ(pz*dist(e)/pd)}},{passive:false});
-  w.addEventListener("touchend",()=>{pd=0},{passive:true});
-  treeHi();treeInfo()}
 let ckSel=null;
 function ckTog(id){const i=ckSel.indexOf(id);if(i>=0)ckSel.splice(i,1);else ckSel.push(id);rChicks()}
 function ckDelSel(){const n=ckSel.length;if(!n)return;ask(`Weet je zeker dat je ${n===1?"dit kuiken":"deze "+n+" kuikens"} wilt verwijderen?`,async()=>{for(const id of ckSel)await rm("birds",id);ckSel=null;await load();rChicks();ckBar()})}
-function ckOpen(id){const c=chicks.find(x=>x.id===id);if(!c)return;ck=JSON.parse(JSON.stringify(c));rChicks();scrollTo(0,0)}
-function ckKeep(){if(!ck)return;ck.name=$("ckn").value.trim();ck.pair=$("ckp").value;ck.born=$("ckb").value||ck.born||"";ck.notes=$("cko").value}
+let ckV=null;
+function ckOpen(id){if(!chicks.find(x=>x.id===id))return;ck=null;ckV=id;rChicks();scrollTo(0,0)}
+function ckEdit(id){const c=chicks.find(x=>x.id===id);if(!c)return;ck=JSON.parse(JSON.stringify(c));rChicks();scrollTo(0,0)}
+function ckEditV(){ckEdit(ckV)}
+function ckVBack(){ckV=null;ckDone()}
+function ckVPromote(){const c=chicks.find(x=>x.id===ckV);if(!c)return;ck=JSON.parse(JSON.stringify(c));ckV=null;ckPromote()}
+function ckViewHtml(c){const p=ckPair(c),ph=galAll(c);
+  const IE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+  return `<div class="tb"><button class="btn pri" onclick="ckVBack()" aria-label="Terug" title="Terug">${ICB}</button><span class="sp"></span><button class="btn" onclick="ckEditV()" aria-label="Bewerken" title="Bewerken">${IE}</button></div>
+  <div class="card"><div style="max-width:420px">${ph.length?galHtml(c):'<div class="ph" style="font-size:3rem">🐣</div>'}</div>
+  <h2>${esc(ckName(c))}</h2>
+  <p class="mut" style="margin:0">${c.sex?sxl(c.sex):"Geslacht nog onbekend"}</p>
+  ${c.born?`<p class="mut" style="margin:0">Geboren: ${hasDate(c)?esc(dateNl(c))+" · "+esc(ageTxt(c)):esc(yr(c))}</p>`:""}
+  ${p?`<p class="mut" style="margin:0">Combinatie: ${esc(p.name)}</p>`:""}
+  ${c.plan&&brood.find(x=>x.id===c.plan)?`<p style="margin:6px 0 0"><button class="btn" onclick="bOpen('${c.plan}')">Bekijk broedplan</button></p>`:""}
+  ${selRated(c)?`${barH(c)}${subFit(c)}`:'<p class="mut" style="margin-top:10px">De kenmerken zijn nog niet ingevuld. Tik op Bewerken om ze in te vullen.</p>'}
+  <details style="margin-top:14px"><summary style="font-size:1.17rem;font-weight:700;cursor:pointer">Kenmerken (${shT(c).length})</summary><div style="margin-top:6px">${shT(c).map(t=>tg(t,c)).join("")||'<span class="mut">Geen kenmerken ingevoerd</span>'}${mcRows(c)}</div></details>
+  ${c.notes?`<h2>Notities</h2><p>${esc(c.notes)}</p>`:""}
+  <div class="row" style="margin-top:14px"><button class="btn pri" onclick="ckVPromote()">Naar fokdieren</button><button class="btn" onclick="ckEditV()">Bewerken</button></div></div>`}
+function ckKeep(){if(!ck||!$("ckn"))return;ck.name=$("ckn").value.trim();ck.pair=$("ckp").value;ck.born=$("ckb").value||ck.born||"";ck.notes=$("cko").value}
 function ckSex(v){ckKeep();ck.sex=v;rChicks()}
 async function ckPhAdd(inp){const fs=[...inp.files];inp.value="";ckKeep();const a=[ck.photo,...(ck.photos||[])].filter(Boolean);for(const f of fs){const ph=await cropPhoto(f);if(ph)a.push(ph)}ck.photo=a[0]||"";ck.photos=a.slice(1);rChicks()}
 function ckPhDel(i){ckKeep();const a=[ck.photo,...(ck.photos||[])].filter(Boolean);a.splice(i,1);ck.photo=a[0]||"";ck.photos=a.slice(1);rChicks()}
