@@ -219,7 +219,7 @@ async function saveBird(){if(!bd)return;
     if(kp)for(const k of birds){if(k.id===bd.id)continue;const want=kidSel.has(k.id);if(want&&k.pair!==kp.id){k.pair=kp.id;await put("birds",k)}else if(!want&&k.pair===kp.id){k.pair="";await put("birds",k)}}}
   bd.traits=ordT(bd.traits).filter(t=>applies(bd,t));
   if(oldB&&oldB.name!==bd.name)for(const p of pairs){if(p.rooster!==bd.id&&p.hen!==bd.id)continue;const R0=p.rooster===bd.id?oldB:bird(p.rooster),H0=p.hen===bd.id?oldB:bird(p.hen),auto=R0&&H0?`${R0.name} × ${H0.name}`:"";let nm=p.name;if(auto&&p.name===auto){const R1=p.rooster===bd.id?bd:R0,H1=p.hen===bd.id?bd:H0;nm=`${R1.name} × ${H1.name}`}else if(p.name&&p.name.includes(oldB.name))nm=p.name.split(oldB.name).join(bd.name);if(nm!==p.name){p.name=nm;await put("pairs",p)}}
-  await put("birds",bd);pv=bd.id;bd=null;await load();rBirds()}
+  await put("birds",bd);pv=bd.id;bd=null;await load();await kgCheck(pv);rBirds()}
 
 /* ---------- Combinaties ---------- */
 function editPair(id){pvp=null;pd=JSON.parse(JSON.stringify(pairs.find(p=>p.id===id)));rPairs()}
@@ -1199,6 +1199,22 @@ function kgTap(k,lid,aid){const o=kgObj(k),l=kgLoc(lid);if(!o||!l)return;const h
 {const _s=setSex;setSex=function(){_s.apply(this,arguments);kgRe("b")}}
 function kgView(o){const rows=kgLoci.map(l=>kgText(o,l)).filter(Boolean);if(!rows.length)return"";
   return `<h2>Kleurgenen</h2><div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:1.05rem">${rows.map(t=>`<b>${esc(t)}</b>`).join("")}</div>`}
+/* controle van kleurgenen bij de ouders */
+function kgConfirm(html,yes,no){return new Promise(res=>{const o=document.createElement("div");o.className="ov";o.innerHTML=`<div class="card" style="max-width:360px;margin:16px"><p style="margin:0 0 4px;font-weight:700">Controle kleurgenen</p><p style="margin-top:0">${html}</p><div class="row"><button class="btn pri" id="ky">${yes}</button><button class="btn" id="kn">${no}</button></div></div>`;document.body.appendChild(o);o.querySelector("#ky").onclick=()=>{o.remove();res(true)};o.querySelector("#kn").onclick=()=>{o.remove();res(false)}})}
+function kgWith(p,l,a){let arr=kgAls(p,l).slice();const cap=kgHem(p,l)?1:2;if(arr.length<cap)arr.push(a);else{const ord=x=>l.al.findIndex(z=>z.id===x);arr.sort((u,v)=>ord(u)-ord(v));arr[arr.length-1]=a}return arr}
+function kgShow(p,l,arr){const ord=x=>l.al.findIndex(z=>z.id===x),n=arr.slice().sort((u,v)=>ord(u)-ord(v)).map(x=>kgAlN(l,x));if(kgHem(p,l))return (n[0]||"?")+" / -";while(n.length<2)n.push("?");return n.join(" / ")}
+async function kgCheck(id){const o=bird(id)||chicks.find(x=>x.id===id);if(!o||!o.gt||!kgLoci.length)return;
+  const pr=o.kuiken?ckPair(o):pairs.find(x=>x.id===o.pair);if(!pr)return;const f=bird(pr.rooster),m=bird(pr.hen);if(!f&&!m)return;
+  const props=[];
+  kgLoci.forEach(l=>{const ks=kgAls(o,l);if(!ks.length)return;const need=[];
+    if(kgHem(o,l)){if(f)need.push({p:f,role:"Vader",a:ks[0],why:`Een hen met ${esc(kgAlN(l,ks[0]))} heeft dit gen altijd van haar vader.`})}
+    else if(ks.length===2&&ks[0]===ks[1]){const nm=esc(kgAlN(l,ks[0]));if(f)need.push({p:f,role:"Vader",a:ks[0],why:`Een dier dat fokzuiver is voor ${nm} heeft dit van beide ouders gekregen, dus beide ouders hebben minstens één ${nm}.`});if(m)need.push({p:m,role:"Moeder",a:ks[0],why:`Een dier dat fokzuiver is voor ${nm} heeft dit van beide ouders gekregen, dus beide ouders hebben minstens één ${nm}.`})}
+    need.forEach(x=>{if(!kgAls(x.p,l).includes(x.a))props.push({...x,l,arr:kgWith(x.p,l,x.a)})})});
+  let changed=false;
+  for(const q of props){const cur=kgText(q.p,q.l),nm=kgAlN(q.l,q.a);
+    const ok=await kgConfirm(`${q.role} <b>${esc(q.p.name)}</b> heeft <b>${esc(nm)}</b> niet bij ${esc(q.l.name)}${cur?` (nu ${esc(cur)})`:" (niets ingevuld)"}. ${q.why}<br>Voorstel: <b>${esc(kgShow(q.p,q.l,q.arr))}</b>`,"Aanpassen","Laten staan");
+    if(ok){const t=bird(q.p.id)||q.p;t.gt=t.gt||{};t.gt[q.l.id]=q.arr;await put("birds",t);changed=true}}
+  if(changed)await load()}
 /* omzetten van eerdere invoer (één vakje per gen) */
 async function kgMigrate(list){const genes=list.map(g=>typeof g==="string"?{id:g.trim().toLowerCase(),name:g,dom:"d",opp:""}:g),by=id=>genes.find(g=>g.id===id),seen=new Set(),loci=[],conv=[];
   const st=(o,id)=>{const v=(o.kg||{})[id];return v==="c"?"1":v==="d"?"?":(v||"")};
@@ -1258,7 +1274,7 @@ function ckKeep(){if(!ck||!$("ckn"))return;ck.name=$("ckn").value.trim();ck.pair
 function ckSex(v){ckKeep();ck.sex=v;rChicks()}
 async function ckPhAdd(inp){const fs=[...inp.files];inp.value="";ckKeep();const a=[ck.photo,...(ck.photos||[])].filter(Boolean);for(const f of fs){const ph=await cropPhoto(f);if(ph)a.push(ph)}ck.photo=a[0]||"";ck.photos=a.slice(1);rChicks()}
 function ckPhDel(i){ckKeep();const a=[ck.photo,...(ck.photos||[])].filter(Boolean);a.splice(i,1);ck.photo=a[0]||"";ck.photos=a.slice(1);rChicks()}
-async function ckSave(){ckKeep();await put("birds",ck);ck=null;await load();ckDone()}
+async function ckSave(){ckKeep();const kid=ck.id;await put("birds",ck);ck=null;await load();await kgCheck(kid);ckDone()}
 async function ckAddSave(){const pair=$("cap").value,born=$("cab").value||"";if(!ckAdd.plan&&pair&&born){const pp=pairs.find(x=>x.id===pair),m=pp&&brood.find(x=>x.rooster===pp.rooster&&x.hen===pp.hen&&Math.abs(diffD(bPlan(x).hatch,born))<=10);if(m)ckAdd.plan=m.id}const n=Math.max(1,Math.min(50,parseInt($("can").value)||1));let nr=chicks.filter(c=>(c.pair||"")===pair).reduce((m,c)=>Math.max(m,c.nr||0),0);
   for(let i=0;i<n;i++)await put("birds",{id:uid(),kuiken:true,nr:++nr,name:"",sex:"",photo:"",photos:[],traits:[],notes:"",str:{},pair,born,...(ckAdd.plan?{plan:ckAdd.plan}:{})});ckAdd=null;await load();rChicks();ckBar()}
 function ckDel(){ask("Weet je zeker dat je wilt verwijderen?",async()=>{await rm("birds",ck.id);ck=null;await load();ckDone()})}
