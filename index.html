@@ -194,7 +194,7 @@ function rBirdForm(){
   <details class="fd"${pairs.some(x=>x.rooster===bd.id||x.hen===bd.id)?" open":""}><summary>Nakomelingen</summary><div id="wkd"></div><label style="display:block">Fokcombinatie met</label><div id="wpk"></div><input type="hidden" id="bpk"></details></div>
   <details class="fd" open><summary>Geboorte</summary><label style="margin-top:0">Geboortedatum <span class="mut" style="font-weight:400">(optioneel)</span></label>${dateIn(hasDate(bd)?bd.born:"","if(this.value)$('bborn').value=this.value.slice(0,4)","bdate")}
   <label>Geboortejaar <span class="mut" style="font-weight:400">(als de datum niet bekend is)</span></label><input type="number" id="bborn" min="1980" max="2100" placeholder="Bijv. 2026" value="${esc(yr(bd))}"></details>
-  <details class="fd" open><summary id="rkl">Raskenmerken</summary><div class="mut" style="font-size:.85rem">Tik op wat je ziet. Kies daaronder de sterkte. Draagt het dier een kenmerk wel maar is het niet zichtbaar, vink dan “Drager” aan.</div><div id="gl" style="margin:8px 0"></div><div id="gbw"><label>Ongewenste kenmerken</label><div id="gb" style="margin:8px 0"></div></div><div id="tlw" class="hide"><label>Overige kenmerken van dit dier</label><div class="mut" style="font-size:.8rem">Deze staan niet in je fokdoel. Verwijder ze met ✕, of voeg ze toe bij Fokdoel.</div><div id="tl"></div></div></details>
+  <details class="fd"${!bird(bd.id)||bd.nieuw?" open":""}><summary id="rkl">Raskenmerken</summary><div class="mut" style="font-size:.85rem">Tik op wat je ziet. Kies daaronder de sterkte. Draagt het dier een kenmerk wel maar is het niet zichtbaar, vink dan “Drager” aan.</div><div id="gl" style="margin:8px 0"></div><div id="gbw"><label>Ongewenste kenmerken</label><div id="gb" style="margin:8px 0"></div></div><div id="tlw" class="hide"><label>Overige kenmerken van dit dier</label><div class="mut" style="font-size:.8rem">Deze staan niet in je fokdoel. Verwijder ze met ✕, of voeg ze toe bij Fokdoel.</div><div id="tl"></div></div></details>
   <details class="fd"><summary>Kleurgenen</summary><div id="bkg">${kgForm("b")}</div></details>
   <details class="fd"${bd.notes?" open":""}><summary>Notities</summary><textarea id="bo" rows="2">${esc(bd.notes)}</textarea></details>
   </div><button class="fab fabs" onpointerup="saveBird()" onclick="if(event.detail===0)saveBird()" aria-label="Opslaan" title="Opslaan"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`;
@@ -206,7 +206,7 @@ function setAddKind(v){addKind=v;$("aks").innerHTML=seg([["goal","Gewenst: type"
 function addTrait(){const i=$("bt");pushTrait(i.value);i.value="";i.focus()}
 function shrink(file){return new Promise(ok=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=900,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.82))};im.src=r.result};r.readAsDataURL(file)})}
 async function saveBird(){if(!bd)return;
-  const oldB=bird(bd.id);bd.name=$("bn").value.trim()||"Naamloos";const pa=$("bpa").value,pm=$("bpm").value;
+  const oldB=bird(bd.id);kgOldGt=oldB&&oldB.gt?JSON.parse(JSON.stringify(oldB.gt)):{};bd.name=$("bn").value.trim()||"Naamloos";const pa=$("bpa").value,pm=$("bpm").value;
   if(!!pa!==!!pm){alert("Kies beide ouders (haan en hen), of laat beide leeg.");return}
   if(pa&&pm){const ex=pairs.find(x=>x.rooster===pa&&x.hen===pm);if(ex)bd.pair=ex.id;else{const r=bird(pa),h=bird(pm),y=+$("bborn").value||new Date().getFullYear(),np={id:uid(),name:`${r.name} × ${h.name}`,rooster:pa,hen:pm,notes:"",year:y,updated:Date.now()};await put("pairs",np);pairs.push(np);bd.pair=np.id}}
   else bd.pair="";
@@ -219,7 +219,7 @@ async function saveBird(){if(!bd)return;
     if(kp)for(const k of birds){if(k.id===bd.id)continue;const want=kidSel.has(k.id);if(want&&k.pair!==kp.id){k.pair=kp.id;await put("birds",k)}else if(!want&&k.pair===kp.id){k.pair="";await put("birds",k)}}}
   bd.traits=ordT(bd.traits).filter(t=>applies(bd,t));
   if(oldB&&oldB.name!==bd.name)for(const p of pairs){if(p.rooster!==bd.id&&p.hen!==bd.id)continue;const R0=p.rooster===bd.id?oldB:bird(p.rooster),H0=p.hen===bd.id?oldB:bird(p.hen),auto=R0&&H0?`${R0.name} × ${H0.name}`:"";let nm=p.name;if(auto&&p.name===auto){const R1=p.rooster===bd.id?bd:R0,H1=p.hen===bd.id?bd:H0;nm=`${R1.name} × ${H1.name}`}else if(p.name&&p.name.includes(oldB.name))nm=p.name.split(oldB.name).join(bd.name);if(nm!==p.name){p.name=nm;await put("pairs",p)}}
-  await put("birds",bd);pv=bd.id;bd=null;await load();await kgCheck(pv);rBirds()}
+  await put("birds",bd);pv=bd.id;bd=null;await load();await kgCheck(pv);await kgCheckKids(pv,kgOldGt);rBirds()}
 
 /* ---------- Combinaties ---------- */
 function editPair(id){pvp=null;pd=JSON.parse(JSON.stringify(pairs.find(p=>p.id===id)));rPairs()}
@@ -1004,7 +1004,7 @@ function rChicks(){const el=$("v-chicks");
     <label>Geboortedatum</label>${dateIn(ck.born||"","","ckb")}${ck.plan&&brood.find(x=>x.id===ck.plan)?`<p style="margin:6px 0 0"><button class="btn" onclick="bOpen('${ck.plan}')">Bekijk broedplan</button></p>`:""}
     <label>Foto’s <span class="mut" style="font-weight:400">(optioneel)</span></label><div class="fgal">${ph.map((u,i)=>`<div class="fg"><img src="${u}" alt="">${ph.length>1?`<span class="fdr" onpointerdown="phDrag(event,${i},'c')" title="Sleep om de volgorde te wijzigen" aria-label="Sleep om te verplaatsen">${GRIP}</span>`:""}<button class="btn fx" onclick="ckPhDel(${i})" aria-label="Verwijder foto">✕</button></div>`).join("")}</div>
     <label class="btn fl" style="display:block;text-align:center">+ Foto toevoegen<input type="file" accept="image/*" multiple hidden onchange="ckPhAdd(this)"></label>
-    ${renOf(ck.id)?`<p style="margin:10px 0 0"><span class="tag" style="margin:0;cursor:pointer" onclick="openRen('${renOf(ck.id).id}')">🏠 ${esc(renOf(ck.id).name)}</span></p>`:""}<details class="fd" open><summary>Raskenmerken</summary>${ckTraitsHtml()}</details><details class="fd"><summary>Kleurgenen</summary><div id="ckkg">${kgForm("c")}</div></details><label>Notities</label><textarea id="cko" rows="2">${esc(ck.notes||"")}</textarea>
+    ${renOf(ck.id)?`<p style="margin:10px 0 0"><span class="tag" style="margin:0;cursor:pointer" onclick="openRen('${renOf(ck.id).id}')">🏠 ${esc(renOf(ck.id).name)}</span></p>`:""}<details class="fd"${ckTrOpen||ckRet==="sel"?" open":""} ontoggle="ckTrOpen=this.open"><summary>Raskenmerken</summary>${ckTraitsHtml()}</details><details class="fd"><summary>Kleurgenen</summary><div id="ckkg">${kgForm("c")}</div></details><label>Notities</label><textarea id="cko" rows="2">${esc(ck.notes||"")}</textarea>
     <div class="row" style="margin-top:14px"><button class="btn pri" onclick="ckPromote()">Naar fokdieren</button><button class="btn del" onclick="ckDel()">Verwijderen</button></div>
     <p class="mut" style="font-size:.8rem">Bij “Naar fokdieren” gaan ringnummer, geslacht, geboortedatum, combinatie (als ouders), foto’s en raskenmerken mee.</p></div>
     <button class="fab fabs" onclick="ckSave()" aria-label="Opslaan" title="Opslaan">${ICK}</button>`;return}
@@ -1199,21 +1199,36 @@ function kgTap(k,lid,aid){const o=kgObj(k),l=kgLoc(lid);if(!o||!l)return;const h
 {const _s=setSex;setSex=function(){_s.apply(this,arguments);kgRe("b")}}
 function kgView(o){const rows=kgLoci.map(l=>kgText(o,l)).filter(Boolean);if(!rows.length)return"";
   return `<h2>Kleurgenen</h2><div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:1.05rem">${rows.map(t=>`<b>${esc(t)}</b>`).join("")}</div>`}
-/* controle van kleurgenen bij de ouders */
-function kgConfirm(html,yes,no){return new Promise(res=>{const o=document.createElement("div");o.className="ov";o.innerHTML=`<div class="card" style="max-width:360px;margin:16px"><p style="margin:0 0 4px;font-weight:700">Controle kleurgenen</p><p style="margin-top:0">${html}</p><div class="row"><button class="btn pri" id="ky">${yes}</button><button class="btn" id="kn">${no}</button></div></div>`;document.body.appendChild(o);o.querySelector("#ky").onclick=()=>{o.remove();res(true)};o.querySelector("#kn").onclick=()=>{o.remove();res(false)}})}
+/* controle van kleurgenen bij de ouders en bij de kinderen */
+let kgOldGt={};
+function kgConfirm3(html,a,b,c){return new Promise(res=>{const o=document.createElement("div");o.className="ov";o.innerHTML=`<div class="card" style="max-width:360px;margin:16px"><p style="margin:0 0 4px;font-weight:700">Controle kleurgenen</p><p style="margin-top:0">${html}</p><div style="display:flex;flex-direction:column;gap:6px"><button class="btn pri" id="k1">${a}</button>${b?`<button class="btn" id="k2">${b}</button>`:""}<button class="btn" id="k3">${c}</button></div></div>`;document.body.appendChild(o);[["k1","a"],["k2","b"],["k3","c"]].forEach(([id,v])=>{const e=o.querySelector("#"+id);if(e)e.onclick=()=>{o.remove();res(v)}})})}
 function kgWith(p,l,a){let arr=kgAls(p,l).slice();const cap=kgHem(p,l)?1:2;if(arr.length<cap)arr.push(a);else{const ord=x=>l.al.findIndex(z=>z.id===x);arr.sort((u,v)=>ord(u)-ord(v));arr[arr.length-1]=a}return arr}
 function kgShow(p,l,arr){const ord=x=>l.al.findIndex(z=>z.id===x),n=arr.slice().sort((u,v)=>ord(u)-ord(v)).map(x=>kgAlN(l,x));if(kgHem(p,l))return (n[0]||"?")+" / -";while(n.length<2)n.push("?");return n.join(" / ")}
-async function kgCheck(id){const o=bird(id)||chicks.find(x=>x.id===id);if(!o||!o.gt||!kgLoci.length)return;
-  const pr=o.kuiken?ckPair(o):pairs.find(x=>x.id===o.pair);if(!pr)return;const f=bird(pr.rooster),m=bird(pr.hen);if(!f&&!m)return;
-  const props=[];
-  kgLoci.forEach(l=>{const ks=kgAls(o,l);if(!ks.length)return;const need=[];
-    if(kgHem(o,l)){if(f)need.push({p:f,role:"Vader",a:ks[0],why:`Een hen met ${esc(kgAlN(l,ks[0]))} heeft dit gen altijd van haar vader.`})}
-    else if(ks.length===2&&ks[0]===ks[1]){const nm=esc(kgAlN(l,ks[0]));if(f)need.push({p:f,role:"Vader",a:ks[0],why:`Een dier dat fokzuiver is voor ${nm} heeft dit van beide ouders gekregen, dus beide ouders hebben minstens één ${nm}.`});if(m)need.push({p:m,role:"Moeder",a:ks[0],why:`Een dier dat fokzuiver is voor ${nm} heeft dit van beide ouders gekregen, dus beide ouders hebben minstens één ${nm}.`})}
-    need.forEach(x=>{if(!kgAls(x.p,l).includes(x.a))props.push({...x,l,arr:kgWith(x.p,l,x.a)})})});
-  let changed=false;
-  for(const q of props){const cur=kgText(q.p,q.l),nm=kgAlN(q.l,q.a);
-    const ok=await kgConfirm(`${q.role} <b>${esc(q.p.name)}</b> heeft <b>${esc(nm)}</b> niet bij ${esc(q.l.name)}${cur?` (nu ${esc(cur)})`:" (niets ingevuld)"}. ${q.why}<br>Voorstel: <b>${esc(kgShow(q.p,q.l,q.arr))}</b>`,"Aanpassen","Laten staan");
-    if(ok){const t=bird(q.p.id)||q.p;t.gt=t.gt||{};t.gt[q.l.id]=q.arr;await put("birds",t);changed=true}}
+function kgKin(o){const pr=o.kuiken?ckPair(o):pairs.find(x=>x.id===o.pair);return pr?{f:bird(pr.rooster),m:bird(pr.hen)}:null}
+function kgProps(o,l,f,m){const ks=kgAls(o,l);if(!ks.length)return[];const nm=a=>esc(kgAlN(l,a)),t=esc(kgText(o,l)),out=[];
+  const add=(p,role,a,why)=>{if(p&&!kgAls(p,l).includes(a))out.push({p,role,a,why,l,arr:kgWith(p,l,a)})};
+  if(kgHem(o,l)){add(f,"Vader",ks[0],`Een hen met ${nm(ks[0])} heeft dit gen altijd van haar vader.`);return out}
+  if(ks.length<2)return[];
+  const[x,y]=ks;
+  if(x===y){const why=`Een dier dat fokzuiver is voor ${nm(x)} heeft dit van beide ouders gekregen, dus beide ouders hebben minstens één ${nm(x)}.`;add(f,"Vader",x,why);add(m,"Moeder",x,why);return out}
+  const can=(p,a)=>!p||kgAls(p,l).includes(a)||kgAls(p,l).length<(kgHem(p,l)?1:2);
+  if((can(f,x)&&can(m,y))||(can(f,y)&&can(m,x)))return[];
+  const opt=[[x,y],[y,x]].map(([a,b])=>{const n=[];if(!can(f,a))n.push(["Vader",f,a]);if(!can(m,b))n.push(["Moeder",m,b]);return n});
+  (opt[0].length<=opt[1].length?opt[0]:opt[1]).forEach(([role,p,a])=>add(p,role,a,`Een dier met ${t} krijgt van elke ouder één gen. Dat kan alleen als ${role.toLowerCase()} ${nm(a)} heeft.`));return out}
+async function kgApply(q){const t=bird(q.p.id)||q.p;t.gt=t.gt||{};t.gt[q.l.id]=q.arr;await put("birds",t)}
+const kgQ=q=>{const cur=kgText(q.p,q.l);return `${q.role} <b>${esc(q.p.name)}</b> heeft <b>${esc(kgAlN(q.l,q.a))}</b> niet bij ${esc(q.l.name)}${cur?` (nu ${esc(cur)})`:" (niets ingevuld)"}. ${q.why}<br>Voorstel: <b>${esc(kgShow(q.p,q.l,q.arr))}</b>`};
+async function kgCheck(id){const o=bird(id)||chicks.find(x=>x.id===id);if(!o||!o.gt||!kgLoci.length)return;const k=kgKin(o);if(!k||(!k.f&&!k.m))return;
+  const props=[];kgLoci.forEach(l=>props.push(...kgProps(o,l,k.f,k.m)));let changed=false;
+  for(const q of props){const r=await kgConfirm3(kgQ(q),"Aanpassen","","Laten staan");if(r==="a"){await kgApply(q);changed=true}}
+  if(changed)await load()}
+/* als het kleurgen van een ouder wordt aangepast: controleer de kinderen */
+async function kgCheckKids(pid,old){const P=bird(pid);if(!P||!kgLoci.length)return;
+  const chg=kgLoci.filter(l=>JSON.stringify((P.gt||{})[l.id]||[])!==JSON.stringify((old||{})[l.id]||[]));if(!chg.length)return;
+  const kids=[...birds,...chicks].filter(c=>{const k=kgKin(c);return k&&((k.f&&k.f.id===pid)||(k.m&&k.m.id===pid))});let changed=false;
+  for(const c of kids){const k=kgKin(c);for(const l of chg){const props=kgProps(c,l,bird(k.f&&k.f.id)||k.f,bird(k.m&&k.m.id)||k.m);if(!props.length)continue;
+    const nm=esc(c.kuiken?ckName(c):c.name),r=await kgConfirm3(`Je hebt het kleurgen van <b>${esc(P.name)}</b> aangepast. Dat past niet bij <b>${nm}</b> (${esc(kgText(c,l))}) bij ${esc(l.name)}.<br>${props.map(kgQ).join("<br>")}`,"Ouder aanpassen","Kind wissen","Laten staan");
+    if(r==="a"){for(const q of props)await kgApply(q);changed=true}
+    else if(r==="b"){const t=bird(c.id)||chicks.find(x=>x.id===c.id)||c;if(t.gt)delete t.gt[l.id];await put("birds",t);changed=true}}}
   if(changed)await load()}
 /* omzetten van eerdere invoer (één vakje per gen) */
 async function kgMigrate(list){const genes=list.map(g=>typeof g==="string"?{id:g.trim().toLowerCase(),name:g,dom:"d",opp:""}:g),by=id=>genes.find(g=>g.id===id),seen=new Set(),loci=[],conv=[];
@@ -1253,7 +1268,8 @@ function ckTog(id){const i=ckSel.indexOf(id);if(i>=0)ckSel.splice(i,1);else ckSe
 function ckDelSel(){const n=ckSel.length;if(!n)return;ask(`Weet je zeker dat je ${n===1?"dit kuiken":"deze "+n+" kuikens"} wilt verwijderen?`,async()=>{for(const id of ckSel)await rm("birds",id);ckSel=null;await load();rChicks();ckBar()})}
 let ckV=null;
 function ckOpen(id){if(!chicks.find(x=>x.id===id))return;ck=null;ckV=id;rChicks();scrollTo(0,0)}
-function ckEdit(id){const c=chicks.find(x=>x.id===id);if(!c)return;ck=JSON.parse(JSON.stringify(c));rChicks();scrollTo(0,0)}
+let ckTrOpen=false;
+function ckEdit(id){const c=chicks.find(x=>x.id===id);if(!c)return;ckTrOpen=false;ck=JSON.parse(JSON.stringify(c));rChicks();scrollTo(0,0)}
 function ckEditV(){ckEdit(ckV)}
 function ckVBack(){ckV=null;ckDone()}
 function ckVPromote(){const c=chicks.find(x=>x.id===ckV);if(!c)return;ck=JSON.parse(JSON.stringify(c));ckV=null;ckPromote()}
