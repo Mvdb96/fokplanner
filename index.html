@@ -1280,6 +1280,7 @@ async function kgNew(){const raw=($("kga_new").value||"").split(",").map(x=>x.tr
   if(names.length<2){alert("Vul minstens twee genen in, gescheiden door komma's, bijvoorbeeld S, s+.");$("kga_new").focus();return}
   const n=($("kgn_new").value||"").trim()||names.join(" / ");
   kgLoci.push({id:uid(),name:n,sx:$("kgx_new").checked,ord:1,al:names.map(x=>({id:uid(),name:x}))});await kgSave();rKg()}
+async function kgLocMove(id,d){const i=kgLoci.findIndex(l=>l.id===id),j=i+d;if(i<0||j<0||j>=kgLoci.length)return;[kgLoci[i],kgLoci[j]]=[kgLoci[j],kgLoci[i]];await kgSave();rKg()}
 async function kgLocName(id,v){const l=kgLoc(id);if(l){l.name=(v||"").trim()||l.al.map(a=>a.name).join(" / ");await kgSave()}rKg()}
 async function kgSx(id,v){const l=kgLoc(id);if(l){l.sx=!!v;await kgSave()}rKg()}
 async function kgAlName(id,aid,v){const l=kgLoc(id),a=l&&l.al.find(x=>x.id===aid),n=(v||"").trim();if(a&&n&&!l.al.some(x=>x!==a&&x.name.toLowerCase()===n.toLowerCase())){a.name=n;await kgSave()}rKg()}
@@ -1290,12 +1291,12 @@ function kgLocDel(id){const l=kgLoc(id);if(!l)return;ask(`Kleurgen “${esc(l.na
 function kgOpen(id,c){if(c)ckFrom(id);else openBird(id)}
 function rKg(){const el=$("v-kg");
   const card=l=>{const used=kgAll().filter(o=>kgText(o,l)),n=l.al.length;
-    return `<div class="card" style="margin:10px 0"><div style="display:flex;gap:8px;align-items:center"><input value="${esc(l.name)}" onchange="kgLocName('${l.id}',this.value)" aria-label="Naam" style="flex:1;font-weight:700;margin:0"><button class="btn del" style="flex:none" onclick="kgLocDel('${l.id}')" aria-label="Verwijderen">✕</button></div>
+    return `<div class="card" style="margin:10px 0"><div style="display:flex;gap:8px;align-items:center"><input value="${esc(l.name)}" onchange="kgLocName('${l.id}',this.value)" aria-label="Naam" style="flex:1;font-weight:700;margin:0"><button class="btn" style="flex:none;padding:2px 9px" ${kgLoci[0]===l?"disabled":""} onclick="kgLocMove('${l.id}',-1)" aria-label="Hoger in de lijst">▲</button><button class="btn" style="flex:none;padding:2px 9px" ${kgLoci[kgLoci.length-1]===l?"disabled":""} onclick="kgLocMove('${l.id}',1)" aria-label="Lager in de lijst">▼</button><button class="btn del" style="flex:none" onclick="kgLocDel('${l.id}')" aria-label="Verwijderen">✕</button></div>
     <label class="chk" style="margin:8px 0"><input type="checkbox" ${l.sx?"checked":""} onchange="kgSx('${l.id}',this.checked)">Geslachtsgebonden (haan twee, hen één)</label>
     <label>Genen, bovenaan is het meest dominant</label>${l.al.map((a,i)=>`<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><span class="mut" style="width:18px;text-align:center;flex:none">${i+1}</span><input value="${esc(a.name)}" onchange="kgAlName('${l.id}','${a.id}',this.value)" aria-label="Naam van het gen" style="flex:1;margin:0"><button class="btn" style="flex:none;padding:2px 9px" ${i?"":"disabled"} onclick="kgAlMove('${l.id}','${a.id}',-1)" aria-label="Meer dominant">▲</button><button class="btn" style="flex:none;padding:2px 9px" ${i<n-1?"":"disabled"} onclick="kgAlMove('${l.id}','${a.id}',1)" aria-label="Minder dominant">▼</button>${n>2?`<button class="btn del" style="flex:none;padding:2px 9px" onclick="kgAlDel('${l.id}','${a.id}')" aria-label="Verwijder gen">✕</button>`:""}</div>`).join("")}
     <button class="btn" style="font-size:.85rem" onclick="kgAlAdd('${l.id}')">+ Gen toevoegen</button>
     <details style="margin-top:8px"><summary>Dieren met dit gen (${used.length})</summary>${used.length?used.sort(byAge).map(o=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--bd);cursor:pointer" onclick="kgOpen('${o.id}',${!!o.kuiken})"><b>${esc(o.kuiken?ckName(o):o.name)}</b><span style="text-align:right;font-size:.9rem"><b>${esc(kgText(o,l))}</b></span></div>`).join(""):'<div class="mut" style="font-size:.85rem;margin-top:6px">Nog geen dieren met dit gen.</div>'}</details></div>`};
-  el.innerHTML=`<div class="hrow"><h2>Kleurgenen</h2></div><p class="mut" style="font-size:.85rem;margin:0 0 8px">Leg hier je kleurgenen vast, van het meest naar het minst dominante gen, bijvoorbeeld E, ER, e+, eWh, eb. Bij een dier tik je de genen aan die het heeft: één keer voor één gen, twee keer voor twee dezelfde, maximaal twee. Je ziet dan bijvoorbeeld eWh / eWh, ER / e+ of eWh / ? als je er maar één zeker weet. Is een gen geslachtsgebonden, dan heeft een hen er maar één en zie je S / -. Kleurgenen tellen niet mee in de percentages.</p>
+  el.innerHTML=`<div class="hrow"><h2>Kleurgenen</h2></div><p class="mut" style="font-size:.85rem;margin:0 0 8px">Leg hier je kleurgenen vast, van het meest naar het minst dominante gen, bijvoorbeeld E, ER, e+, eWh, eb. Met ▲ en ▼ bij elk kleurgen bepaal je de volgorde waarin ze overal staan. Bij een dier tik je de genen aan die het heeft: één keer voor één gen, twee keer voor twee dezelfde, maximaal twee. Je ziet dan bijvoorbeeld eWh / eWh, ER / e+ of eWh / ? als je er maar één zeker weet. Is een gen geslachtsgebonden, dan heeft een hen er maar één en zie je S / -. Kleurgenen tellen niet mee in de percentages.</p>
   ${kgSearchHtml()}<div class="card" style="margin-top:10px"><b>Kleurgen toevoegen</b><label>Naam (optioneel)</label><input id="kgn_new" placeholder="Bijvoorbeeld Basiskleur"><label>Genen, van meest naar minst dominant</label><input id="kga_new" placeholder="E, ER, e+, eWh, eb"><label class="chk" style="margin:4px 0"><input type="checkbox" id="kgx_new">Geslachtsgebonden</label><button class="btn pri" style="width:100%;margin-top:6px" onclick="kgNew()">Toevoegen</button></div>
   ${kgLoci.map(card).join("")||'<p class="mut">Nog geen kleurgenen toegevoegd.</p>'}`}
 let ckSel=null;
@@ -1546,12 +1547,13 @@ function bCal(act){
   const[y0,m0]=bmo.split("-").map(Number);
   const panel=off=>{const first=isoD(new Date(y0,m0-1+off,1)),[y,m]=first.split("-").map(Number),dow=new Date(y,m-1,1).getDay(),g0=addD(first,-dow),dim=new Date(y,m,0).getDate(),tot=Math.ceil((dow+dim)/7)*7;let cells="";
     for(let i=0;i<tot;i++){const d=addD(g0,i),o=d.slice(0,7)!==first.slice(0,7),list=evs[d]||[];
-      const chips=list.slice(0,2).map(x=>`<i class="ek ek-${x.e.k}">${BK[x.e.k]}</i>`).join("")+(list.length>2?`<i class="ek mo">+${list.length-2}</i>`:"");
+      const ks=[...new Set(list.map(x=>x.e.k))],cn=k=>list.filter(x=>x.e.k===k).length,chips=ks.slice(0,2).map(k=>`<i class="ek ek-${k}">${BK[k]}${cn(k)>1?` ×${cn(k)}`:""}</i>`).join("")+(ks.length>2?`<i class="ek mo">+${ks.length-2}</i>`:"");
       const bars=rng.map(r=>{const f=r.find(z=>d>=z[0]&&d<=z[1]);return f?`<u class="pbr b-${f[2]}"></u>`:""}).join("");
       cells+=`<div class="cd${o?" o":""}${d===bsel?" sel":""}" onclick="bSelD('${d}')"><span class="dn${d===T?" td":""}">${+d.slice(8)}</span>${chips}<div class="bars">${bars}</div></div>`}
     return `<div class="cpn"><div class="cal">${["zo","ma","di","wo","do","vr","za"].map(x=>`<div class="cwd">${x}</div>`).join("")}${cells}</div></div>`};
   const day=(evs[bsel]||[]);
-  const dl=day.length?day.map(({e,p})=>`<div style="padding:6px 0;border-top:1px solid var(--bd);cursor:pointer" onclick="bOpen('${p.id}')"><i class="ek ek-${e.k}">${BK[e.k]}</i> <span class="mut">${bNm(p.rooster)} × ${bNm(p.hen)}</span><div>${e.t}</div></div>`).join(""):'<p class="mut" style="margin:6px 0 0">Niets gepland op deze dag.</p>';
+  const gk={};day.forEach(x=>(gk[x.e.k]=gk[x.e.k]||[]).push(x));
+  const dl=day.length?Object.keys(gk).map(k=>{const it=gk[k],names=it.map(({p})=>`<span style="cursor:pointer" onclick="bOpen('${p.id}')">${bNm(p.rooster)} × ${bNm(p.hen)}</span>`).join(", "),ts=[...new Set(it.map(x=>x.e.t))];return `<div style="padding:6px 0;border-top:1px solid var(--bd)"><i class="ek ek-${k}">${BK[k]}</i> <span class="mut">${names}</span><div>${ts.join("<br>")}</div></div>`}).join(""):'<p class="mut" style="margin:6px 0 0">Niets gepland op deze dag.</p>';
   return `<div class="card"><div class="row" style="align-items:center;margin:0 0 8px"><button class="btn" onclick="bMo(-1)" aria-label="Vorige maand">‹</button><b style="flex:1;text-align:center;text-transform:capitalize;white-space:nowrap">${new Date(y0,m0-1,1).toLocaleDateString("nl-NL",{month:"long",year:"numeric"})}</b><button class="btn" onclick="bMo(1)" aria-label="Volgende maand">›</button></div>
   <div class="ccar" id="calc" onscroll="bScr()">${panel(-1)}${panel(0)}${panel(1)}</div>
   <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;align-items:center">${["samen","sparen","inleg","schouw","keren","uit"].map(k=>`<i class="ek ek-${k}">${BK[k]}</i>`).join("")}<button class="btn" style="margin-left:auto;padding:2px 10px" onclick="bToday()">Vandaag</button></div>
@@ -1602,23 +1604,26 @@ function brBar(){const el=$("brbar");if(!el)return;const t=todayI(),t1=addD(t,1)
   brood.forEach(p=>{const st=bStat(p);if(st.ph===4)return;st.q.ev.forEach(e=>{if(e.d===t||e.d===t1)l.push({e,p})})});
   if(!l.length){el.innerHTML="";return}
   l.sort((a,b)=>a.e.d<b.e.d?-1:a.e.d>b.e.d?1:0);
-  el.innerHTML=`<div class="card" style="margin:0 0 10px"><b>Broeden</b>${l.slice(0,4).map(({e,p})=>`<div style="padding:6px 0 0;cursor:pointer" onclick="bOpen('${p.id}')"><i class="ek ek-${e.k}">${BK[e.k]}</i> <span class="mut">${e.d===t?"vandaag":"morgen"} · ${bNm(p.rooster)} × ${bNm(p.hen)}</span><div>${e.t}</div></div>`).join("")}${l.length>4?`<div class="mut" style="margin-top:6px">En nog ${l.length-4} meer in de Broedkalender.</div>`:""}</div>`}
+  const G=[];l.forEach(x=>{let g=G.find(z=>z.d===x.e.d&&z.k===x.e.k);if(!g){g={d:x.e.d,k:x.e.k,it:[]};G.push(g)}g.it.push(x)});
+  const row=g=>{const names=g.it.map(({p})=>`<span style="cursor:pointer" onclick="bOpen('${p.id}')">${bNm(p.rooster)} × ${bNm(p.hen)}</span>`).join(", "),ts=[...new Set(g.it.map(x=>x.e.t))];return `<div style="padding:6px 0 0"><i class="ek ek-${g.k}">${BK[g.k]}</i> <span class="mut">${g.d===t?"vandaag":"morgen"} · ${names}</span><div>${ts.join("<br>")}</div></div>`};
+  el.innerHTML=`<div class="card" style="margin:0 0 10px"><b>Broeden</b>${G.slice(0,4).map(row).join("")}${G.length>4?`<div class="mut" style="margin-top:6px">En nog ${G.length-4} meer in de Broedkalender.</div>`:""}</div>`}
 function icsEsc(t){return String(t).replace(/\\/g,"\\\\").replace(/;/g,"\;").replace(/,/g,"\\,").replace(/\n/g,"\\n")}
 function icsFold(l){let o="";while(l.length>70){o+=l.slice(0,70)+"\r\n ";l=l.slice(70)}return o+l}
 async function icsExport(ids){
   const now=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""),T=todayI(),L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Fokplanner//NL","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Broedplanning"];
-  let n=0;
-  brood.filter(p=>!ids||ids.includes(p.id)).forEach(p=>{if(!ids&&bStat(p).ph===4)return;const cnt={};
-    bPlan(p).ev.forEach(e=>{cnt[e.k]=(cnt[e.k]||0)+1;if(e.d<T)return;n++;const d=e.d.replace(/-/g,"");
-      L.push("BEGIN:VEVENT","UID:"+p.id+"-"+e.k+cnt[e.k]+"@fokplanner","DTSTAMP:"+now,"DTSTART:"+d+"T090000","DTEND:"+d+"T093000",
-        icsFold("SUMMARY:"+icsEsc("Broeden: "+BK[e.k]+" ("+(bird(p.rooster)?bird(p.rooster).name:"?")+" × "+(bird(p.hen)?bird(p.hen).name:"?")+")")),
-        icsFold("DESCRIPTION:"+icsEsc(e.t)),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(BK[e.k]),"TRIGGER:PT0S","END:VALARM","END:VEVENT")})});
+  const days={},key=ids?ids.slice().sort().join("+"):"alle",nm=p=>(bird(p.rooster)?bird(p.rooster).name:"?")+" × "+(bird(p.hen)?bird(p.hen).name:"?");
+  brood.filter(p=>!ids||ids.includes(p.id)).forEach(p=>{if(!ids&&bStat(p).ph===4)return;bPlan(p).ev.forEach(e=>{if(e.d<T)return;(days[e.d]=days[e.d]||[]).push({e,p})})});
+  const ds=Object.keys(days).sort(),n=ds.length;
+  ds.forEach(d=>{const it=days[d],kinds=[...new Set(it.map(x=>x.e.k))],plans=[...new Set(it.map(x=>x.p.id))],dd=d.replace(/-/g,"");
+    const sum=plans.length===1?"Broeden: "+kinds.map(k=>BK[k]).join(" + ")+" ("+nm(it[0].p)+")":kinds.length===1?"Broeden: "+BK[kinds[0]]+" ("+plans.length+" combinaties)":"Broeden: "+it.length+" taken ("+plans.length+" combinaties)";
+    const desc=kinds.map(k=>{const g=it.filter(x=>x.e.k===k);return BK[k]+" ("+[...new Set(g.map(x=>nm(x.p)))].join(", ")+"): "+[...new Set(g.map(x=>x.e.t))].join(" ")}).join("\n");
+    L.push("BEGIN:VEVENT","UID:dag-"+dd+"-"+key+"@fokplanner","DTSTAMP:"+now,"DTSTART:"+dd+"T090000","DTEND:"+dd+"T093000",icsFold("SUMMARY:"+icsEsc(sum)),icsFold("DESCRIPTION:"+icsEsc(desc)),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(sum),"TRIGGER:PT0S","END:VALARM","END:VEVENT")});
   if(!n){alert("Er zijn geen komende stappen om in de agenda te zetten.");return}
   L.push("END:VCALENDAR");
   const txt=L.join("\r\n"),file=new File([txt],"broedplanning.ics",{type:"text/calendar"});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Broedplanning"});return}}catch(e){if(e&&e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download="broedplanning.ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
-const icsCard=ids=>`<div class="card"><h2 style="margin-top:0">Herinneringen</h2><p class="mut" style="margin:0 0 8px">De app kan je niet zelf waarschuwen als hij gesloten is. Zet de stappen daarom in de agenda van je telefoon. Je krijgt dan elke ochtend om 9:00 een melding op de dag zelf. Verschuift er later iets, zet de stappen dan opnieuw in de agenda. Dan worden ze bijgewerkt.</p><button class="btn pri" onclick="icsExport(${ids?`['${ids}']`:""})">Zet in agenda</button></div>`;
+const icsCard=ids=>`<div class="card"><h2 style="margin-top:0">Herinneringen</h2><p class="mut" style="margin:0 0 8px">De app kan je niet zelf waarschuwen als hij gesloten is. Zet de stappen daarom in de agenda van je telefoon. Je krijgt dan elke ochtend om 9:00 een melding op de dag zelf. Gebeurt er op één dag iets bij meerdere combinaties, dan krijg je daarvoor één melding. Verschuift er later iets, zet de stappen dan opnieuw in de agenda. Dan worden ze bijgewerkt.</p><button class="btn pri" onclick="icsExport(${ids?`['${ids}']`:""})">Zet in agenda</button></div>`;
 /* ---------- Verwantschap en nieuw bloed ---------- */
 const parOf=b=>{const p=b&&b.pair?pairs.find(x=>x.id===b.pair):null;return p?[bird(p.rooster),bird(p.hen)]:[null,null]};
 const genOf=(b,seen)=>{seen=seen||new Set();if(!b||seen.has(b.id))return 0;seen.add(b.id);const[a,c]=parOf(b);if(!a&&!c)return 0;return 1+Math.max(genOf(a,new Set(seen)),genOf(c,new Set(seen)))};
